@@ -1,0 +1,131 @@
+{
+  "guns": [
+    {
+      "id": "weapon_ak47",
+      "skins": [
+        44,
+        724,
+        302,
+        639,
+        1141,
+        1171
+      ]
+    },
+    {
+      "id": "weapon_m4a1_silencer",
+      "skins": [
+        1177,
+        984,
+        1017,
+        430
+      ]
+    },
+    {
+      "id": "weapon_deagle",
+      "skins": [
+        37,
+        962,
+        1090,
+        185
+      ]
+    }
+  ],
+  "arts": [
+    {
+      "id": "kat2014_ibuypower_holo",
+      "cn": "iBUYPOWER"
+    },
+    {
+      "id": "kat2014_titan_holo",
+      "cn": "Titan"
+    },
+    {
+      "id": "std_crown_foil",
+      "cn": "皇冠"
+    },
+    {
+      "id": "op_riptide_great_wave_holo",
+      "cn": "巨浪"
+    },
+    {
+      "id": "katowice2019_team_furi_holo",
+      "cn": "FURIA"
+    },
+    {
+      "id": "comm01_howling_dawn",
+      "cn": "咆哮黎明"
+    },
+    {
+      "id": "enfu_unicorn_holo",
+      "cn": "独角兽"
+    },
+    {
+      "id": "cs20_dragon_lore_foil",
+      "cn": "龙之传说"
+    },
+    {
+      "id": "antwerp2022_team_c9_holo",
+      "cn": "Cloud9"
+    },
+    {
+      "id": "broken_fang_battle_scarred_holo",
+      "cn": "战痕累累"
+    },
+    {
+      "id": "kat2014_dignitas_holo",
+      "cn": "Dignitas"
+    },
+    {
+      "id": "kat2014_reason_holo",
+      "cn": "Reason"
+    },
+    {
+      "id": "kat2014_navi_holo",
+      "cn": "NAVI"
+    },
+    {
+      "id": "antwerp2022_team_spir_holo",
+      "cn": "Spirit"
+    },
+    {
+      "id": "illuminate_koi_2_foil",
+      "cn": "锦鲤"
+    },
+    {
+      "id": "poisonfrog_04",
+      "cn": "多普勒毒蛙"
+    },
+    {
+      "id": "kat2014_virtuspro_holo",
+      "cn": "Virtus.pro"
+    },
+    {
+      "id": "antwerp2022_signature_rox_4_holo",
+      "cn": "rox"
+    },
+    {
+      "id": "std2_stupid_banana_foil",
+      "cn": "笨香蕉"
+    },
+    {
+      "id": "kat2014_esl2_foil",
+      "cn": "ESL 骷髅"
+    },
+    {
+      "id": "drugwarveteran",
+      "cn": "缉毒精英"
+    },
+    {
+      "id": "surf_octo_01",
+      "cn": "西瓜章鱼"
+    },
+    {
+      "id": "illuminate_koi_2",
+      "cn": "花式锦鲤"
+    },
+    {
+      "id": "op_riptide_great_wave_paper",
+      "cn": "海浪"
+    }
+  ]
+}

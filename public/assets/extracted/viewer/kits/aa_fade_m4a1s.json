@@ -1,0 +1,583 @@
+{
+ "name": "aa_fade_m4a1s",
+ "displayName": "Fade",
+ "index": 1177,
+ "rarity": "legendary",
+ "floatMin": 0.0,
+ "floatMax": 0.08,
+ "legacyModel": false,
+ "vcompmat": "weapons/paints/set_realism_camo/aa_fade_m4a1s.vcompmat",
+ "paintMaterial": "workshop/paintkits/templates/aa_template.vmat",
+ "shader": "csgo_customweapon.vfx",
+ "compositor": null,
+ "style": 5,
+ "params": {
+  "F_PAINT_STYLE": 5,
+  "F_PEARLESCENCE_MASK": 1,
+  "F_ROUGHNESS_TEXTURE": 1,
+  "g_bIgnoreWeaponSizeScale": true,
+  "g_nPatternTextureHorizontalSampling": 0,
+  "g_nPatternTextureVerticalSampling": 0,
+  "g_flColorBrightness": 1,
+  "g_flGrungeTexCoordRotation": 0.0,
+  "g_flGrungeTexCoordScale": 1.6,
+  "g_flPatternTexCoordRotation": -45.0,
+  "g_flPatternTexCoordScale": 0.58,
+  "g_flPearlescentScale": 0.0,
+  "g_flUvScale1": 1,
+  "g_flWeaponLength1": 32,
+  "g_flWearAmount": 0.0,
+  "g_flWearTexCoordRotation": 0.0,
+  "g_flWearTexCoordScale": 1.6,
+  "g_vColor0": [
+   0.9019607843137255,
+   0.9019607843137255,
+   0.9019607843137255,
+   1.0
+  ],
+  "g_vColor1": [
+   0.9882352941176471,
+   0.7019607843137254,
+   0.396078431372549,
+   1.0
+  ],
+  "g_vColor2": [
+   0.9450980392156862,
+   0.33725490196078434,
+   0.4588235294117647,
+   1.0
+  ],
+  "g_vColor3": [
+   0.43529411764705883,
+   0.4823529411764706,
+   0.8549019607843137,
+   1.0
+  ],
+  "g_vGrungeTexCoordOffset": [
+   0.0,
+   0.0
+  ],
+  "g_vPatternTexCoordOffset": [
+   -0.05,
+   0.0
+  ],
+  "g_vSprayBlend": [
+   1.0,
+   1.0,
+   0.0,
+   0.0
+  ],
+  "g_vWearTexCoordOffset": [
+   0.0,
+   0.0
+  ],
+  "g_nRandomSeed": 0,
+  "g_bUseNormalMap": false,
+  "g_bUsePearlescenceMask": false,
+  "g_flPaintRoughness": 0.3,
+  "g_bUseRoughness": false,
+  "g_bOverrideDefaultMasks": true,
+  "g_bOverrideAmbientOcclusion": false
+ },
+ "textures": {
+  "g_tAmbientOcclusion": "materials/default/default_paintao_tga_9627e701.png",
+  "g_tColor": "materials/default/default_weapon_color_tga_a59dc9c7.png",
+  "g_tGlitterNormal": "materials/default/stickers/squares_glitter_normal_tga_25145674.png",
+  "g_tGrunge": "materials/models/weapons/customization/shared/gun_grunge_psd_f3419fed.png",
+  "g_tMasks": "materials/default/default_paintmask_tga_971c9ff1.png",
+  "g_tMetalness": "materials/default/default_rough_tga_8aa56190.png",
+  "g_tPaintRoughness": "materials/default/default_rough_tga_4b61db16.png",
+  "g_tPattern": "materials/models/weapons/customization/paints/anodized_air/fade_psd_24407e73.png",
+  "g_tPearlescenceMask": "materials/default/default_mask_tga_81d9fb3.png",
+  "g_tPosition": "materials/default/default_pos_pfm_c92a9094.exr",
+  "g_tSurface": "materials/default/default_normal_tga_9a32bbe1.png",
+  "g_tWear": "materials/models/weapons/customization/shared/paint_wear_psd_a2abffd8.png",
+  "g_tNormal": "workshop/paintkits/templates/custom_template_pattern_normal_tga_9bf1e72d.png",
+  "g_tPaintByNumberMasks": "items/assets/paintkits/set_realism_camo/aa_fade_m4a1s_paint_by_number_masks_psd_e19f334d.png",
+  "g_tFinalAmbientOcclusion": "materials/default/default_ao_tga_e5dd0c66.png"
+ },
+ "rolls": [
+  {
+   "var": "g_vPatternTexCoordOffset",
+   "min": [
+    -0.14,
+    0.0
+   ],
+   "max": [
+    0.05,
+    0.0
+   ]
+  },
+  {
+   "var": "g_flPatternTexCoordRotation",
+   "min": [
+    -45.0
+   ],
+   "max": [
+    -45.0
+   ]
+  },
+  {
+   "var": "g_flWearTexCoordScale",
+   "min": [
+    1.6
+   ],
+   "max": [
+    1.8
+   ]
+  },
+  {
+   "var": "g_vWearTexCoordOffset",
+   "min": [
+    0.0,
+    0.0
+   ],
+   "max": [
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "var": "g_flWearTexCoordRotation",
+   "min": [
+    0.0
+   ],
+   "max": [
+    360.0
+   ]
+  },
+  {
+   "var": "g_flGrungeTexCoordScale",
+   "min": [
+    1.6
+   ],
+   "max": [
+    1.8
+   ]
+  },
+  {
+   "var": "g_vGrungeTexCoordOffset",
+   "min": [
+    0.0,
+    0.0
+   ],
+   "max": [
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "var": "g_flGrungeTexCoordRotation",
+   "min": [
+    0.0
+   ],
+   "max": [
+    360.0
+   ]
+  }
+ ],
+ "rollGroups": [
+  {
+   "seed": "g_nRandomSeed",
+   "vars": [
+    "g_vPatternTexCoordOffset.xy",
+    "g_flPatternTexCoordRotation.x",
+    "g_flWearTexCoordScale.x",
+    "g_vWearTexCoordOffset.xy",
+    "g_flWearTexCoordRotation.x",
+    "g_flGrungeTexCoordScale.x",
+    "g_vGrungeTexCoordOffset.xy",
+    "g_flGrungeTexCoordRotation.x"
+   ],
+   "when": []
+  }
+ ],
+ "instanceVars": null,
+ "passes": {
+  "g_tColor": [
+   {
+    "params": {
+     "F_PAINT_STYLE": 5,
+     "F_PEARLESCENCE_MASK": 1,
+     "F_ROUGHNESS_TEXTURE": 1,
+     "g_bIgnoreWeaponSizeScale": 1,
+     "g_nPatternTextureHorizontalSampling": 0,
+     "g_nPatternTextureVerticalSampling": 0,
+     "g_flColorBrightness": 1,
+     "g_flGrungeTexCoordRotation": 0,
+     "g_flGrungeTexCoordScale": 1,
+     "g_flPatternTexCoordRotation": -55,
+     "g_flPatternTexCoordScale": 1,
+     "g_flPearlescentScale": 0,
+     "g_flUvScale1": 1,
+     "g_flWeaponLength1": 32,
+     "g_flWearAmount": 0,
+     "g_flWearTexCoordRotation": 0,
+     "g_flWearTexCoordScale": 1,
+     "g_vColor0": [
+      0.172549,
+      0.160784,
+      0.152941,
+      1.0
+     ],
+     "g_vColor1": [
+      0.329412,
+      0.203922,
+      0.054902,
+      1.0
+     ],
+     "g_vColor2": [
+      0.278431,
+      0.070588,
+      0.109804,
+      1.0
+     ],
+     "g_vColor3": [
+      0.109804,
+      0.121569,
+      0.223529,
+      1.0
+     ],
+     "g_vGrungeTexCoordOffset": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "g_vPatternTexCoordOffset": [
+      -0.7,
+      -0.7,
+      0.0,
+      0.0
+     ],
+     "g_vSprayBlend": [
+      1.0,
+      1.0,
+      0.0,
+      0.0
+     ],
+     "g_vWearTexCoordOffset": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "textures": {
+     "g_tAmbientOcclusion": "materials/default/default_paintao_tga_9627e701.png",
+     "g_tColor": "materials/default/default_weapon_color_tga_a59dc9c7.png",
+     "g_tGlitterNormal": "materials/default/stickers/squares_glitter_normal_tga_25145674.png",
+     "g_tGrunge": "materials/models/weapons/customization/shared/gun_grunge_psd_f3419fed.png",
+     "g_tMasks": "materials/default/default_paintmask_tga_971c9ff1.png",
+     "g_tMetalness": "materials/default/default_rough_tga_8aa56190.png",
+     "g_tPaintRoughness": "materials/default/default_rough_tga_da4c06ac.png",
+     "g_tPattern": "workshop/paintkits/templates/test_pattern_tga_f290a967.png",
+     "g_tPearlescenceMask": "materials/default/default_mask_tga_625be5d1.png",
+     "g_tPosition": "materials/default/default_pos_pfm_c92a9094.exr",
+     "g_tSurface": "materials/default/default_normal_tga_9a32bbe1.png",
+     "g_tWear": "materials/models/weapons/customization/shared/paint_wear_psd_a2abffd8.png"
+    }
+   },
+   {
+    "container": "composite_inputs"
+   },
+   {
+    "params": {
+     "g_nRandomSeed": 0,
+     "g_flWearAmount": 0.0,
+     "g_flPatternTexCoordRotation": -45.0,
+     "g_vPatternTexCoordOffset": [
+      -0.05,
+      0.0
+     ]
+    },
+    "textures": {}
+   },
+   {
+    "params": {
+     "g_vColor0": [
+      0.9019607843137255,
+      0.9019607843137255,
+      0.9019607843137255,
+      1.0
+     ],
+     "g_vColor1": [
+      0.9882352941176471,
+      0.7019607843137254,
+      0.396078431372549,
+      1.0
+     ],
+     "g_vColor2": [
+      0.9450980392156862,
+      0.33725490196078434,
+      0.4588235294117647,
+      1.0
+     ],
+     "g_vColor3": [
+      0.43529411764705883,
+      0.4823529411764706,
+      0.8549019607843137,
+      1.0
+     ],
+     "g_flPatternTexCoordScale": 0.58,
+     "g_bUseNormalMap": false,
+     "g_flPearlescentScale": 0.0,
+     "g_bUsePearlescenceMask": false,
+     "g_flPaintRoughness": 0.3,
+     "g_bUseRoughness": false,
+     "g_bIgnoreWeaponSizeScale": true,
+     "g_bOverrideDefaultMasks": true,
+     "g_bOverrideAmbientOcclusion": false
+    },
+    "textures": {
+     "g_tPattern": "materials/models/weapons/customization/paints/anodized_air/fade_psd_24407e73.png",
+     "g_tNormal": "workshop/paintkits/templates/custom_template_pattern_normal_tga_9bf1e72d.png",
+     "g_tPearlescenceMask": "materials/default/default_mask_tga_81d9fb3.png",
+     "g_tPaintRoughness": "materials/default/default_rough_tga_4b61db16.png",
+     "g_tPaintByNumberMasks": "items/assets/paintkits/set_realism_camo/aa_fade_m4a1s_paint_by_number_masks_psd_e19f334d.png",
+     "g_tFinalAmbientOcclusion": "materials/default/default_ao_tga_e5dd0c66.png"
+    }
+   },
+   {
+    "params": {
+     "g_flWearTexCoordScale": 1.6,
+     "g_vWearTexCoordOffset": [
+      0.0,
+      0.0
+     ],
+     "g_flWearTexCoordRotation": 0.0,
+     "g_flGrungeTexCoordScale": 1.6,
+     "g_vGrungeTexCoordOffset": [
+      0.0,
+      0.0
+     ],
+     "g_flGrungeTexCoordRotation": 0.0
+    },
+    "textures": {}
+   },
+   {
+    "params": {},
+    "textures": {
+     "g_tMasks": "items/assets/paintkits/set_realism_camo/aa_fade_m4a1s_paint_by_number_masks_psd_e19f334d.png"
+    }
+   }
+  ],
+  "g_tMetalness": [
+   {
+    "params": {
+     "F_PAINT_STYLE": 5,
+     "F_PEARLESCENCE_MASK": 1,
+     "F_ROUGHNESS_TEXTURE": 1,
+     "g_bIgnoreWeaponSizeScale": 1,
+     "g_nPatternTextureHorizontalSampling": 0,
+     "g_nPatternTextureVerticalSampling": 0,
+     "g_flColorBrightness": 1,
+     "g_flGrungeTexCoordRotation": 0,
+     "g_flGrungeTexCoordScale": 1,
+     "g_flPatternTexCoordRotation": -55,
+     "g_flPatternTexCoordScale": 1,
+     "g_flPearlescentScale": 0,
+     "g_flUvScale1": 1,
+     "g_flWeaponLength1": 32,
+     "g_flWearAmount": 0,
+     "g_flWearTexCoordRotation": 0,
+     "g_flWearTexCoordScale": 1,
+     "g_vColor0": [
+      0.172549,
+      0.160784,
+      0.152941,
+      1.0
+     ],
+     "g_vColor1": [
+      0.329412,
+      0.203922,
+      0.054902,
+      1.0
+     ],
+     "g_vColor2": [
+      0.278431,
+      0.070588,
+      0.109804,
+      1.0
+     ],
+     "g_vColor3": [
+      0.109804,
+      0.121569,
+      0.223529,
+      1.0
+     ],
+     "g_vGrungeTexCoordOffset": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "g_vPatternTexCoordOffset": [
+      -0.7,
+      -0.7,
+      0.0,
+      0.0
+     ],
+     "g_vSprayBlend": [
+      1.0,
+      1.0,
+      0.0,
+      0.0
+     ],
+     "g_vWearTexCoordOffset": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "textures": {
+     "g_tAmbientOcclusion": "materials/default/default_paintao_tga_9627e701.png",
+     "g_tColor": "materials/default/default_weapon_color_tga_a59dc9c7.png",
+     "g_tGlitterNormal": "materials/default/stickers/squares_glitter_normal_tga_25145674.png",
+     "g_tGrunge": "materials/models/weapons/customization/shared/gun_grunge_psd_f3419fed.png",
+     "g_tMasks": "materials/default/default_paintmask_tga_971c9ff1.png",
+     "g_tMetalness": "materials/default/default_rough_tga_8aa56190.png",
+     "g_tPaintRoughness": "materials/default/default_rough_tga_da4c06ac.png",
+     "g_tPattern": "workshop/paintkits/templates/test_pattern_tga_f290a967.png",
+     "g_tPearlescenceMask": "materials/default/default_mask_tga_625be5d1.png",
+     "g_tPosition": "materials/default/default_pos_pfm_c92a9094.exr",
+     "g_tSurface": "materials/default/default_normal_tga_9a32bbe1.png",
+     "g_tWear": "materials/models/weapons/customization/shared/paint_wear_psd_a2abffd8.png"
+    }
+   },
+   {
+    "container": "composite_inputs"
+   },
+   {
+    "copy": [
+     "target",
+     "g_tMetalness",
+     "g_tMetalness"
+    ]
+   },
+   {
+    "copy": [
+     "target",
+     "g_tRoughness",
+     "g_tRoughness"
+    ]
+   },
+   {
+    "params": {
+     "g_nRandomSeed": 0,
+     "g_flWearAmount": 0.0,
+     "g_flPatternTexCoordRotation": -45.0,
+     "g_vPatternTexCoordOffset": [
+      -0.05,
+      0.0
+     ]
+    },
+    "textures": {}
+   },
+   {
+    "params": {
+     "g_vColor0": [
+      0.9019607843137255,
+      0.9019607843137255,
+      0.9019607843137255,
+      1.0
+     ],
+     "g_vColor1": [
+      0.9882352941176471,
+      0.7019607843137254,
+      0.396078431372549,
+      1.0
+     ],
+     "g_vColor2": [
+      0.9450980392156862,
+      0.33725490196078434,
+      0.4588235294117647,
+      1.0
+     ],
+     "g_vColor3": [
+      0.43529411764705883,
+      0.4823529411764706,
+      0.8549019607843137,
+      1.0
+     ],
+     "g_flPatternTexCoordScale": 0.58,
+     "g_bUseNormalMap": false,
+     "g_flPearlescentScale": 0.0,
+     "g_bUsePearlescenceMask": false,
+     "g_flPaintRoughness": 0.3,
+     "g_bUseRoughness": false,
+     "g_bIgnoreWeaponSizeScale": true,
+     "g_bOverrideDefaultMasks": true,
+     "g_bOverrideAmbientOcclusion": false
+    },
+    "textures": {
+     "g_tPattern": "materials/models/weapons/customization/paints/anodized_air/fade_psd_24407e73.png",
+     "g_tNormal": "workshop/paintkits/templates/custom_template_pattern_normal_tga_9bf1e72d.png",
+     "g_tPearlescenceMask": "materials/default/default_mask_tga_81d9fb3.png",
+     "g_tPaintRoughness": "materials/default/default_rough_tga_4b61db16.png",
+     "g_tPaintByNumberMasks": "items/assets/paintkits/set_realism_camo/aa_fade_m4a1s_paint_by_number_masks_psd_e19f334d.png",
+     "g_tFinalAmbientOcclusion": "materials/default/default_ao_tga_e5dd0c66.png"
+    }
+   },
+   {
+    "params": {
+     "g_flWearTexCoordScale": 1.6,
+     "g_vWearTexCoordOffset": [
+      0.0,
+      0.0
+     ],
+     "g_flWearTexCoordRotation": 0.0,
+     "g_flGrungeTexCoordScale": 1.6,
+     "g_vGrungeTexCoordOffset": [
+      0.0,
+      0.0
+     ],
+     "g_flGrungeTexCoordRotation": 0.0
+    },
+    "textures": {}
+   },
+   {
+    "params": {
+     "F_ROUGHNESS_MODE": 1
+    },
+    "textures": {}
+   },
+   {
+    "params": {
+     "F_ROUGHNESS_TEXTURE": 0
+    },
+    "textures": {}
+   },
+   {
+    "params": {
+     "F_PEARLESCENCE_MASK": 0
+    },
+    "textures": {}
+   },
+   {
+    "params": {},
+    "textures": {
+     "g_tMasks": "items/assets/paintkits/set_realism_camo/aa_fade_m4a1s_paint_by_number_masks_psd_e19f334d.png"
+    }
+   }
+  ]
+ },
+ "materialLayers": [
+  {
+   "params": {
+    "g_flPearlescentScale": 0.0
+   },
+   "textures": {}
+  }
+ ],
+ "containers": [
+  "composite_inputs",
+  "econ_instance",
+  "exposed_params",
+  "grunge_wear",
+  "paint",
+  "target",
+  "target_instance"
+ ]
+}

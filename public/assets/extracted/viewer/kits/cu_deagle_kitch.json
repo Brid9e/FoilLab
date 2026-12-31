@@ -1,0 +1,327 @@
+{
+ "name": "cu_deagle_kitch",
+ "displayName": "Ocean Drive",
+ "index": 1090,
+ "rarity": "legendary",
+ "floatMin": 0.0,
+ "floatMax": 1.0,
+ "legacyModel": true,
+ "vcompmat": "weapons/paints/legacy/cu_deagle_kitch.vcompmat",
+ "paintMaterial": "materials/models/weapons/customization/paints/vmats/cu_deagle_kitch.vmat",
+ "shader": "csgo_customweapon.vfx",
+ "compositor": null,
+ "style": 6,
+ "params": {
+  "F_PAINT_STYLE": 6,
+  "g_bIgnoreWeaponSizeScale": 1,
+  "g_nPatternTextureHorizontalSampling": 0,
+  "g_nPatternTextureVerticalSampling": 0,
+  "g_flColorBrightness": 1,
+  "g_flGrungeTexCoordRotation": 0.0,
+  "g_flPaintRoughness": 0.48,
+  "g_flPatternTexCoordRotation": 0,
+  "g_flPatternTexCoordScale": 1,
+  "g_flPearlescentScale": 0,
+  "g_flUvScale1": 1,
+  "g_flWeaponLength1": 32,
+  "g_flWearAmount": 0.0,
+  "g_flWearTexCoordRotation": 0.0,
+  "g_vGrungeTexCoordOffset": [
+   0.0,
+   0.0
+  ],
+  "g_vPatternTexCoordOffset": [
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "g_vWearTexCoordOffset": [
+   0.0,
+   0.0
+  ],
+  "g_nRandomSeed": 0,
+  "g_flWearTexCoordScale": 1.6,
+  "g_flGrungeTexCoordScale": 1.6
+ },
+ "textures": {
+  "g_tAmbientOcclusion": "materials/default/default_paintao_tga_9627e701.png",
+  "g_tColor": "materials/default/default_weapon_color_tga_a59dc9c7.png",
+  "g_tGlitterNormal": "materials/default/stickers/squares_glitter_normal_tga_25145674.png",
+  "g_tGrunge": "materials/models/weapons/customization/shared/gun_grunge_psd_f3419fed.png",
+  "g_tMetalness": "materials/default/default_rough_tga_8aa56190.png",
+  "g_tPattern": "materials/models/weapons/customization/paints/custom/workshop/deagle_kitch_tga_5e797d1.png",
+  "g_tWear": "materials/models/weapons/customization/shared/paint_wear_psd_a2abffd8.png"
+ },
+ "rolls": [
+  {
+   "var": "g_vPatternTexCoordOffset",
+   "fixed": true
+  },
+  {
+   "var": "g_flPatternTexCoordRotation",
+   "fixed": true
+  },
+  {
+   "var": "g_flWearTexCoordScale",
+   "min": [
+    1.6
+   ],
+   "max": [
+    1.8
+   ]
+  },
+  {
+   "var": "g_vWearTexCoordOffset",
+   "min": [
+    0.0,
+    0.0
+   ],
+   "max": [
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "var": "g_flWearTexCoordRotation",
+   "min": [
+    0.0
+   ],
+   "max": [
+    360.0
+   ]
+  },
+  {
+   "var": "g_flGrungeTexCoordScale",
+   "min": [
+    1.6
+   ],
+   "max": [
+    1.8
+   ]
+  },
+  {
+   "var": "g_vGrungeTexCoordOffset",
+   "min": [
+    0.0,
+    0.0
+   ],
+   "max": [
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "var": "g_flGrungeTexCoordRotation",
+   "min": [
+    0.0
+   ],
+   "max": [
+    360.0
+   ]
+  }
+ ],
+ "rollGroups": [
+  {
+   "seed": "g_nRandomSeed",
+   "vars": [
+    "g_vPatternTexCoordOffset.xy",
+    "g_flPatternTexCoordRotation.x",
+    "g_flWearTexCoordScale.x",
+    "g_vWearTexCoordOffset.xy",
+    "g_flWearTexCoordRotation.x",
+    "g_flGrungeTexCoordScale.x",
+    "g_vGrungeTexCoordOffset.xy",
+    "g_flGrungeTexCoordRotation.x"
+   ],
+   "when": []
+  }
+ ],
+ "instanceVars": null,
+ "passes": {
+  "g_tColor": [
+   {
+    "params": {
+     "F_PAINT_STYLE": 6,
+     "g_bIgnoreWeaponSizeScale": 1,
+     "g_nPatternTextureHorizontalSampling": 0,
+     "g_nPatternTextureVerticalSampling": 0,
+     "g_flColorBrightness": 1,
+     "g_flGrungeTexCoordRotation": 0,
+     "g_flPaintRoughness": 0.48,
+     "g_flPatternTexCoordRotation": 0,
+     "g_flPatternTexCoordScale": 1,
+     "g_flPearlescentScale": 0,
+     "g_flUvScale1": 1,
+     "g_flWeaponLength1": 32,
+     "g_flWearAmount": 0,
+     "g_flWearTexCoordRotation": 0,
+     "g_vGrungeTexCoordOffset": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "g_vPatternTexCoordOffset": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "g_vWearTexCoordOffset": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "textures": {
+     "g_tAmbientOcclusion": "materials/default/default_paintao_tga_9627e701.png",
+     "g_tColor": "materials/default/default_weapon_color_tga_a59dc9c7.png",
+     "g_tGlitterNormal": "materials/default/stickers/squares_glitter_normal_tga_25145674.png",
+     "g_tGrunge": "materials/models/weapons/customization/shared/gun_grunge_psd_f3419fed.png",
+     "g_tMetalness": "materials/default/default_rough_tga_8aa56190.png",
+     "g_tPattern": "materials/models/weapons/customization/paints/custom/workshop/deagle_kitch_tga_5e797d1.png",
+     "g_tWear": "materials/models/weapons/customization/shared/paint_wear_psd_a2abffd8.png"
+    }
+   },
+   {
+    "container": "composite_inputs"
+   },
+   {
+    "params": {
+     "g_nRandomSeed": 0,
+     "g_flWearAmount": 0.0
+    },
+    "textures": {}
+   },
+   {
+    "params": {
+     "g_flWearTexCoordScale": 1.6,
+     "g_vWearTexCoordOffset": [
+      0.0,
+      0.0
+     ],
+     "g_flWearTexCoordRotation": 0.0,
+     "g_flGrungeTexCoordScale": 1.6,
+     "g_vGrungeTexCoordOffset": [
+      0.0,
+      0.0
+     ],
+     "g_flGrungeTexCoordRotation": 0.0
+    },
+    "textures": {}
+   }
+  ],
+  "g_tMetalness": [
+   {
+    "params": {
+     "F_PAINT_STYLE": 6,
+     "g_bIgnoreWeaponSizeScale": 1,
+     "g_nPatternTextureHorizontalSampling": 0,
+     "g_nPatternTextureVerticalSampling": 0,
+     "g_flColorBrightness": 1,
+     "g_flGrungeTexCoordRotation": 0,
+     "g_flPaintRoughness": 0.48,
+     "g_flPatternTexCoordRotation": 0,
+     "g_flPatternTexCoordScale": 1,
+     "g_flPearlescentScale": 0,
+     "g_flUvScale1": 1,
+     "g_flWeaponLength1": 32,
+     "g_flWearAmount": 0,
+     "g_flWearTexCoordRotation": 0,
+     "g_vGrungeTexCoordOffset": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "g_vPatternTexCoordOffset": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "g_vWearTexCoordOffset": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "textures": {
+     "g_tAmbientOcclusion": "materials/default/default_paintao_tga_9627e701.png",
+     "g_tColor": "materials/default/default_weapon_color_tga_a59dc9c7.png",
+     "g_tGlitterNormal": "materials/default/stickers/squares_glitter_normal_tga_25145674.png",
+     "g_tGrunge": "materials/models/weapons/customization/shared/gun_grunge_psd_f3419fed.png",
+     "g_tMetalness": "materials/default/default_rough_tga_8aa56190.png",
+     "g_tPattern": "materials/models/weapons/customization/paints/custom/workshop/deagle_kitch_tga_5e797d1.png",
+     "g_tWear": "materials/models/weapons/customization/shared/paint_wear_psd_a2abffd8.png"
+    }
+   },
+   {
+    "container": "composite_inputs"
+   },
+   {
+    "copy": [
+     "target",
+     "g_tMetalness",
+     "g_tMetalness"
+    ]
+   },
+   {
+    "copy": [
+     "target",
+     "g_tRoughness",
+     "g_tRoughness"
+    ]
+   },
+   {
+    "params": {
+     "F_ROUGHNESS_MODE": true
+    },
+    "textures": {}
+   },
+   {
+    "params": {
+     "g_nRandomSeed": 0,
+     "g_flWearAmount": 0.0
+    },
+    "textures": {}
+   },
+   {
+    "params": {
+     "g_flWearTexCoordScale": 1.6,
+     "g_vWearTexCoordOffset": [
+      0.0,
+      0.0
+     ],
+     "g_flWearTexCoordRotation": 0.0,
+     "g_flGrungeTexCoordScale": 1.6,
+     "g_vGrungeTexCoordOffset": [
+      0.0,
+      0.0
+     ],
+     "g_flGrungeTexCoordRotation": 0.0
+    },
+    "textures": {}
+   }
+  ]
+ },
+ "materialLayers": [
+  {
+   "params": {
+    "g_flPearlescentScale": 0
+   },
+   "textures": {}
+  }
+ ],
+ "containers": [
+  "composite_inputs",
+  "econ_instance",
+  "grunge_wear",
+  "paint",
+  "target",
+  "target_instance"
+ ]
+}

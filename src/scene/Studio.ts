@@ -1,0 +1,283 @@
+import * as T from 'three'
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
+import { catalogItem, loadItemData, loadKitData } from '@/lib/data/catalog'
+import { TextureSource } from '@/lib/viewer/textures'
+import { isGlove, setGloveSeed, ModelLoader, setWeaponSeed, type LoadSink } from '@/lib/viewer/model-loader'
+import { WeaponAttachments } from '@/lib/viewer/weapon-attachments'
+import { AttachmentEditor, type EditorEvents } from '@/lib/viewer/attachment-editor'
+import { base, guns, type Design } from '../types'
+
+export type Status = 'loading' | 'updating' | 'ready' | 'failed'
+export const lights = [
+  { name: '影棚', key: 0xfff9f6, fill: 0xc0d6ff, exposure: 0.98, bg: ['#50536c', '#181922'] },
+  { name: '日光', key: 0xfff1d6, fill: 0xffe0ad, exposure: 1.34, bg: ['#827869', '#29252a'] },
+  { name: '霓虹', key: 0x92cfff, fill: 0xff5abe, exposure: 1.12, bg: ['#48427d', '#171327'] },
+]
+export class Studio {
+  private renderer = new T.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true })
+  private scene = new T.Scene()
+  private camera = new T.PerspectiveCamera(30, 1, 0.05, 2000)
+  private controls = new OrbitControls(this.camera, this.renderer.domElement)
+  private env: T.WebGLRenderTarget
+  private key = new T.DirectionalLight()
+  private fill = new T.DirectionalLight()
+  private rim = new T.DirectionalLight(0xe8efff, 2.1)
+  private frame = 0
+  private observer = new ResizeObserver(() => this.resize())
+  private extent = new T.Vector3()
+  private distance = 1
+  private busy = false
+  private disposed = false
+  private shown?: Design
+  private wanted?: Design
+  private active?: { apply: (d: Design) => Promise<void>; dispose: () => void }
+  private theme = 0
+  constructor(
+    private host: HTMLElement,
+    private events: EditorEvents,
+    private status: (s: Status) => void,
+  ) {
+    const r = this.renderer
+    this.host.appendChild(r.domElement)
+    r.setPixelRatio(Math.min(devicePixelRatio, 2))
+    r.toneMapping = T.ACESFilmicToneMapping
+    r.outputColorSpace = T.SRGBColorSpace
+    const pmrem = new T.PMREMGenerator(r),
+      room = new RoomEnvironment()
+    this.env = pmrem.fromScene(room, 0.04)
+    this.scene.environment = this.env.texture
+    this.scene.environmentIntensity = 0.43
+    room.dispose()
+    pmrem.dispose()
+    this.scene.add(this.key, this.rim, this.fill)
+    this.key.position.set(-3, 5, 4)
+    this.rim.position.set(1, 3, -4)
+    this.fill.position.set(4, -1, 1)
+    this.controls.addEventListener('change', this.draw)
+    this.controls.zoomSpeed = 0.7
+    this.controls.screenSpacePanning = true
+    this.light(0)
+    this.observer.observe(host)
+    this.resize()
+  }
+  light(index: number) {
+    this.theme = index
+    const m = lights[index]
+    this.key.color.setHex(m.key)
+    this.key.intensity = index === 2 ? 3 : 1.85
+    this.fill.color.setHex(m.fill)
+    this.fill.intensity = index === 2 ? 3 : 1.2
+    this.renderer.toneMappingExposure = m.exposure
+    this.draw()
+  }
+  private draw = () => {
+    if (!this.frame)
+      this.frame = requestAnimationFrame(() => {
+        this.frame = 0
+        this.renderer.render(this.scene, this.camera)
+      })
+  }
+  private resize() {
+    const w = this.host.clientWidth || 1,
+      h = this.host.clientHeight || 1
+    this.renderer.setSize(w, h)
+    this.camera.aspect = w / h
+    this.camera.updateProjectionMatrix()
+    if (this.extent.x) this.reset()
+    this.draw()
+  }
+  reset() {
+    const v = this.extent
+    if (!v.x) return
+    const tan = Math.tan((this.camera.fov * Math.PI) / 360)
+    this.distance =
+      v.z * 0.45 + Math.max(v.y / (v.y / v.x > 0.45 ? 0.5 : 0.62), v.x / (this.camera.aspect * 0.91)) / (2 * tan)
+    this.controls.target.set(0, 0, 0)
+    this.controls.minDistance = this.distance * 0.18
+    this.controls.maxDistance = this.distance * 2.5
+    this.camera.position.set(0.045, 0.33, 1).setLength(this.distance)
+    this.controls.update()
+    this.draw()
+  }
+  zoom(factor: number) {
+    const c = this.controls
+    this.camera.position.sub(c.target).multiplyScalar(factor).add(c.target)
+    c.update()
+  }
+  // Only one large GLB / paint-kit decode at a time. Coalesce pending UI changes.
+  async sync(d: Design) {
+    this.wanted = d
+    if (this.busy || this.disposed) return
+    this.busy = true
+    const matches = (a: Design | undefined, b: Design) => a?.gun === b.gun && a.skin === b.skin
+    try {
+      do {
+        const target: Design = this.wanted
+        try {
+          if (!this.active || !matches(this.shown, target)) {
+            this.status('loading')
+            this.active?.dispose()
+            this.active = undefined
+            this.draw()
+            const next = await this.load(target)
+            if (this.disposed || !matches(this.wanted, target)) {
+              next.dispose()
+              continue
+            }
+            this.active = next
+            this.extent.copy(next.size)
+            this.reset()
+          } else if (target.stickers.some((s, i) => s.id !== this.shown?.stickers[i]?.id)) {
+            this.status('updating')
+          }
+          const latest: Design = this.wanted
+          await this.active.apply(latest)
+          if (this.disposed) break
+          this.shown = latest
+          if (this.wanted === latest) {
+            this.draw()
+            this.status('ready')
+            break
+          }
+        } catch (error) {
+          if (this.disposed) break
+          this.active?.dispose()
+          this.active = undefined
+          if (this.wanted !== target) continue
+          console.error(error)
+          this.status('failed')
+          break
+        }
+      } while (!this.disposed)
+    } finally {
+      this.busy = false
+    }
+  }
+  private async load(d: Design) {
+    const gun = guns[d.gun],
+      skin = gun.skins[d.skin]
+    const [meta, kit] = await Promise.all([loadItemData(base, gun.id), loadKitData(base, skin.kit)])
+    const item = catalogItem(meta, kit, d.seed)
+
+    // AK models have four preset anchors. Use a separate editable UV anchor for the magazine.
+    const slots = item.style === 'glove' ? undefined : item.stickerSlots
+    if (slots?.length && gun.id === 'weapon_ak47')
+      slots[4] = { ...slots[3], offset: [0.022, -0.353], rotation: 0, scale: 17.2 }
+    if (slots?.length && gun.id === 'weapon_deagle')
+      slots[4] = { ...slots[3], offset: [-0.142, -0.368], scale: 10, rotation: 0 }
+    const sink: LoadSink = { finishes: [], disposables: [] }
+    const textures = new TextureSource(base, this.renderer)
+    const loader = new ModelLoader(
+      this.renderer,
+      textures,
+      new GLTFLoader().setMeshoptDecoder(MeshoptDecoder),
+      { assetBase: base },
+      sink,
+    )
+    let root: T.Object3D | undefined,
+      editor: AttachmentEditor | undefined,
+      attachments: WeaponAttachments | undefined
+    const holder = new T.Group()
+    const dispose = () => {
+      holder.removeFromParent()
+      editor?.dispose()
+      attachments?.dispose()
+      root?.traverse((o) => {
+        if (o instanceof T.Mesh) o.geometry.dispose()
+      })
+      sink.finishes.forEach((f) => f.dispose())
+      sink.disposables.forEach((fn) => fn())
+      textures.dispose()
+    }
+    try {
+      const model = (root = item.style === 'glove' ? await loader.gloves(item) : await loader.weapon(item))
+      const bounds = new T.Box3()
+      if (gun.id === 'weapon_c4') model.quaternion.setFromAxisAngle(new T.Vector3(0, 1, 1).normalize(), Math.PI)
+      if (gun.type === '匕首') {
+        const v = new T.Box3().setFromObject(model).getSize(new T.Vector3())
+        if (v.y > Math.max(v.x, v.z)) {
+          if (v.x <= v.z) model.rotation.x = -Math.PI / 2
+          else model.rotation.z = Math.PI / 2
+        }
+      }
+      model.updateMatrixWorld(true)
+      model.traverseVisible((o) => {
+        if (o instanceof T.Mesh) bounds.expandByObject(o)
+      })
+      const size = bounds.getSize(new T.Vector3())
+      model.position.sub(bounds.getCenter(new T.Vector3()))
+      const yaw = new T.Group()
+      if (gun.type !== '手套' && size.z > size.x) yaw.rotation.y = -Math.PI / 2
+      yaw.add(model)
+      holder.add(yaw)
+      holder.rotation.z = gun.type === '手套' ? 0 : -0.205
+      const attach = (attachments = new WeaponAttachments(this.renderer, loader, base, sink, () => ({
+        item,
+        weaponRoot: model,
+      })))
+      let previous: Design | undefined
+      const apply = async (state: Design) => {
+        if (!editor) {
+          this.scene.add(holder)
+          editor = new AttachmentEditor({
+            container: this.host,
+            canvas: this.renderer.domElement,
+            camera: this.camera,
+            controls: this.controls,
+            attachments: attach,
+            weaponRoot: () => model,
+            allowed: () => gun.canSticker,
+          })
+          editor.setEnabled(this.events)
+        }
+        for (const f of sink.finishes) {
+          const updateFloat = previous?.wear !== state.wear
+          if (previous?.seed !== state.seed) {
+            if (isGlove(f)) setGloveSeed(f, state.seed)
+            else if (item.style !== 'glove') setWeaponSeed(f, item, state.seed, !updateFloat)
+          }
+          if (updateFloat) f.setFloat(state.wear)
+          if (isGlove(f) && (updateFloat || previous?.seed !== state.seed)) f.update(this.renderer)
+        }
+        const stickersChanged = previous?.stickers !== state.stickers
+        previous = state
+        if (stickersChanged && gun.canSticker) await attach.setStickers(state.stickers)
+      }
+      return { apply, dispose, size: new T.Vector3(Math.max(size.x, size.z), size.y, Math.min(size.x, size.z)) }
+    } catch (err) {
+      dispose()
+      throw err
+    }
+  }
+  capture(width?: number) {
+    this.renderer.render(this.scene, this.camera)
+    const gl = this.renderer.domElement
+    const canvas = document.createElement('canvas')
+    canvas.width = width ?? gl.width
+    canvas.height = Math.round((canvas.width * gl.height) / gl.width)
+    const ctx = canvas.getContext('2d')!,
+      w = canvas.width,
+      h = canvas.height
+    const g = ctx.createRadialGradient(w * 0.52, h * 0.45, 0, w * 0.5, h * 0.48, Math.max(h, w) * 0.64)
+    const colors = lights[this.theme].bg
+    g.addColorStop(0, colors[0])
+    g.addColorStop(1, colors[1])
+    ctx.fillStyle = g
+    ctx.fillRect(0, 0, w, h)
+    ctx.drawImage(gl, 0, 0, w, h)
+    return canvas
+  }
+  dispose() {
+    this.disposed = true
+    this.observer.disconnect()
+    this.controls.dispose()
+    this.active?.dispose()
+    cancelAnimationFrame(this.frame)
+    this.env.dispose()
+    this.renderer.dispose()
+    this.renderer.domElement.remove()
+  }
+}

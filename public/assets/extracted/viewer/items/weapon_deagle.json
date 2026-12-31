@@ -1,0 +1,1144 @@
+{
+ "name": "weapon_deagle",
+ "displayName": "Desert Eagle",
+ "type": "Pistol",
+ "class": "weapon_deagle",
+ "model": "weapons/models/deagle/weapon_pist_deagle.vmdl",
+ "glb": "weapons/models/deagle/weapon_pist_deagle.glb",
+ "meshes": {
+  "body_legacy": [
+   {
+    "material": "materials/models/weapons/v_models/pist_deagle/pist_deagle.vmat",
+    "shader": "csgo_weapon.vfx",
+    "color": "materials/models/weapons/v_models/pist_deagle/pist_deagle_color_psd_60f3fc45.png",
+    "normal": "materials/models/weapons/v_models/pist_deagle/pist_deagle_normal_psd_d87054ec.png",
+    "rough": "materials/models/weapons/v_models/pist_deagle/pist_deagle_rough_psd_8bc08aa2.png",
+    "ao": "materials/models/weapons/v_models/pist_deagle/pist_deagle_ao_psd_c242a300.png",
+    "stickerMask": "weapons/models/deagle/materials/stickers/weapon_pist_deagle_sticker_mask_legacy_tga_a1989d6d.png",
+    "stickerScratches": "materials/default/stickers/sticker_default_scratches_psd_a9ad199b.png",
+    "sticker": false,
+    "leftAttr": false,
+    "composite": {
+     "uvScale": 0.3,
+     "weaponLength": 11.36,
+     "separateChannels": 0,
+     "ao": "materials/models/weapons/customization/pist_deagle/pist_deagle_ao_psd_d8bd07a9.png",
+     "color": "materials/models/weapons/v_models/pist_deagle/pist_deagle_color_psd_60f3fc45.png",
+     "masks": "materials/models/weapons/customization/pist_deagle/pist_deagle_masks_psd_798a71da.png",
+     "rough": "materials/models/weapons/v_models/pist_deagle/pist_deagle_rough_psd_8bc08aa2.png",
+     "pos": "materials/models/weapons/customization/pist_deagle/pist_deagle_pos_pfm_26082c9b.exr",
+     "surface": "materials/models/weapons/customization/pist_deagle/pist_deagle_surface_psd_539e8975.png"
+    }
+   }
+  ],
+  "body_hd": [
+   {
+    "material": "weapons/models/deagle/materials/weapon_pist_deagle.vmat",
+    "shader": "csgo_weapon.vfx",
+    "color": "weapons/models/deagle/materials/deagle_default_color_psd_51a7b347.png",
+    "normal": "weapons/models/deagle/materials/deagle_default_normal_tga_f25ac800.png",
+    "rough": "weapons/models/deagle/materials/deagle_default_rough_tga_b238a11a.png",
+    "ao": "weapons/models/deagle/materials/deagle_default_ao_tga_b7d74bd.png",
+    "stickerMask": "weapons/models/deagle/materials/stickers/weapon_pist_deagle_sticker_mask_hd_tga_cb718653.png",
+    "stickerScratches": "materials/default/stickers/sticker_default_scratches_psd_a9ad199b.png",
+    "sticker": false,
+    "leftAttr": false,
+    "composite": {
+     "uvScale": 0.478,
+     "weaponLength": 11.55,
+     "separateChannels": 1,
+     "ao": "weapons/models/deagle/materials/composite_inputs/weapon_pist_deagle_cavity_psd_e0b36573.png",
+     "color": "weapons/models/deagle/materials/deagle_default_color_psd_51a7b347.png",
+     "masks": "weapons/models/deagle/materials/composite_inputs/weapon_pist_deagle_masks_tga_ea334f65.png",
+     "rough": "weapons/models/deagle/materials/deagle_default_rough_tga_b238a11a.png",
+     "pos": "weapons/models/deagle/materials/composite_inputs/weapon_pist_deagle_pos_pfm_21fb5a88.exr",
+     "surface": "weapons/models/deagle/materials/composite_inputs/weapon_pist_deagle_surface_tga_9c96c7a6.png"
+    }
+   }
+  ]
+ },
+ "stickerSlots": [
+  {
+   "index": 0,
+   "mesh": "body_hd",
+   "legacy": false,
+   "offset": [
+    0.267,
+    -0.116
+   ],
+   "scale": 4.63,
+   "rotation": 0.029,
+   "special": null
+  },
+  {
+   "index": 1,
+   "mesh": "body_hd",
+   "legacy": false,
+   "offset": [
+    0.157,
+    -0.37
+   ],
+   "scale": 5.4350004,
+   "rotation": 0.0,
+   "special": "Autograph"
+  },
+  {
+   "index": 2,
+   "mesh": "body_hd",
+   "legacy": false,
+   "offset": [
+    -0.023,
+    -0.369
+   ],
+   "scale": 5.4350004,
+   "rotation": 0.0,
+   "special": "Team1"
+  },
+  {
+   "index": 3,
+   "mesh": "body_hd",
+   "legacy": false,
+   "offset": [
+    -0.288,
+    -0.376
+   ],
+   "scale": 5.4350004,
+   "rotation": 0.0,
+   "special": "Team2"
+  },
+  {
+   "index": 4,
+   "mesh": "body_hd",
+   "legacy": false,
+   "offset": [
+    0.26857197,
+    -0.13576972
+   ],
+   "scale": 5.4350004,
+   "rotation": 0.026349556,
+   "special": "Map"
+  },
+  {
+   "index": 0,
+   "mesh": "body_legacy",
+   "legacy": true,
+   "offset": [
+    0.247,
+    -0.202
+   ],
+   "scale": 7.199999,
+   "rotation": 0.035,
+   "special": "Map"
+  },
+  {
+   "index": 1,
+   "mesh": "body_legacy",
+   "legacy": true,
+   "offset": [
+    0.166,
+    -0.368
+   ],
+   "scale": 6.699999,
+   "rotation": 0.0,
+   "special": "Autograph"
+  },
+  {
+   "index": 2,
+   "mesh": "body_legacy",
+   "legacy": true,
+   "offset": [
+    0.018,
+    -0.367
+   ],
+   "scale": 6.699999,
+   "rotation": 0.0,
+   "special": "Team1"
+  },
+  {
+   "index": 3,
+   "mesh": "body_legacy",
+   "legacy": true,
+   "offset": [
+    -0.235,
+    -0.364
+   ],
+   "scale": 6.699999,
+   "rotation": 0.0,
+   "special": "Team2"
+  }
+ ],
+ "keychainAnchors": [
+  {
+   "legacy": true,
+   "bone": "slide",
+   "default": false,
+   "corners": [
+    [
+     2.0218751,
+     0.5204344,
+     3.6279511
+    ],
+    [
+     2.5296416,
+     0.53706264,
+     2.6963239
+    ],
+    [
+     0.62909365,
+     0.49879122,
+     3.6175125
+    ],
+    [
+     0.40489283,
+     0.4999733,
+     2.6455235
+    ]
+   ]
+  },
+  {
+   "legacy": true,
+   "bone": "slide",
+   "default": false,
+   "corners": [
+    [
+     7.46772,
+     0.5360079,
+     3.0951514
+    ],
+    [
+     7.4708276,
+     0.5361252,
+     2.658707
+    ],
+    [
+     2.1542177,
+     0.53705597,
+     3.1204033
+    ],
+    [
+     2.344997,
+     0.5371008,
+     2.7075346
+    ]
+   ]
+  },
+  {
+   "legacy": true,
+   "bone": "weapon_offset",
+   "default": false,
+   "corners": [
+    [
+     8.644129,
+     0.529603,
+     3.0639076
+    ],
+    [
+     8.472294,
+     0.50011635,
+     2.6309428
+    ],
+    [
+     7.6505437,
+     0.530179,
+     3.0698633
+    ],
+    [
+     7.671397,
+     0.501462,
+     2.6614628
+    ]
+   ]
+  },
+  {
+   "legacy": true,
+   "bone": "slide",
+   "default": false,
+   "corners": [
+    [
+     2.0297947,
+     0.42562485,
+     4.091691
+    ],
+    [
+     2.0231047,
+     0.5076561,
+     3.6909947
+    ],
+    [
+     0.9069853,
+     0.4131155,
+     4.090776
+    ],
+    [
+     0.82648134,
+     0.49870014,
+     3.6857476
+    ]
+   ]
+  },
+  {
+   "legacy": true,
+   "bone": "weapon_offset",
+   "default": false,
+   "corners": [
+    [
+     -0.943617,
+     0.41454554,
+     -1.302227
+    ],
+    [
+     0.79866254,
+     0.41623306,
+     -1.281848
+    ],
+    [
+     -0.94494104,
+     0.4145732,
+     -1.403691
+    ],
+    [
+     0.84694326,
+     0.4191332,
+     -1.4165658
+    ]
+   ]
+  },
+  {
+   "legacy": true,
+   "bone": "weapon_offset",
+   "default": false,
+   "corners": [
+    [
+     3.9080892,
+     0.22811747,
+     3.8815858
+    ],
+    [
+     8.818935,
+     0.22730446,
+     3.8782902
+    ],
+    [
+     4.006775,
+     0.37351084,
+     3.550093
+    ],
+    [
+     8.818527,
+     0.3690281,
+     3.544724
+    ]
+   ]
+  },
+  {
+   "legacy": true,
+   "bone": "weapon_offset",
+   "default": false,
+   "corners": [
+    [
+     7.645753,
+     0.35982323,
+     3.5666547
+    ],
+    [
+     8.837334,
+     0.3624096,
+     3.560297
+    ],
+    [
+     7.651766,
+     0.52429485,
+     3.1794374
+    ],
+    [
+     8.724924,
+     0.5221362,
+     3.184263
+    ]
+   ]
+  },
+  {
+   "legacy": true,
+   "bone": "slide",
+   "default": false,
+   "corners": [
+    [
+     2.4576986,
+     0.42154026,
+     3.43505
+    ],
+    [
+     7.495957,
+     0.4180932,
+     3.4334464
+    ],
+    [
+     2.5715685,
+     0.5263958,
+     3.1844323
+    ],
+    [
+     7.4978313,
+     0.51899815,
+     3.195907
+    ]
+   ]
+  },
+  {
+   "legacy": true,
+   "bone": "weapon_offset",
+   "default": false,
+   "corners": [
+    [
+     2.2930186,
+     0.40347862,
+     3.9165356
+    ],
+    [
+     3.449103,
+     0.40205574,
+     3.9196732
+    ],
+    [
+     2.2861865,
+     0.44800234,
+     3.7311869
+    ],
+    [
+     3.4726129,
+     0.44639945,
+     3.7416847
+    ]
+   ]
+  },
+  {
+   "legacy": true,
+   "bone": "slide",
+   "default": false,
+   "corners": [
+    [
+     0.23295236,
+     0.54908514,
+     3.902902
+    ],
+    [
+     -0.018973112,
+     0.50002,
+     2.6240327
+    ],
+    [
+     -0.85273015,
+     0.5374975,
+     3.8868618
+    ],
+    [
+     -1.2696104,
+     0.5379324,
+     2.6533947
+    ]
+   ]
+  },
+  {
+   "legacy": true,
+   "bone": "slide",
+   "default": false,
+   "corners": [
+    [
+     0.6279548,
+     0.4993658,
+     3.1412067
+    ],
+    [
+     0.53579295,
+     0.5321388,
+     2.6502523
+    ],
+    [
+     -0.060702056,
+     0.4993577,
+     3.1754618
+    ],
+    [
+     -0.19338,
+     0.5000062,
+     2.642628
+    ]
+   ]
+  },
+  {
+   "legacy": true,
+   "bone": "weapon_offset",
+   "default": false,
+   "corners": [
+    [
+     7.568224,
+     0.29205942,
+     2.4851456
+    ],
+    [
+     7.540656,
+     0.26608372,
+     2.3212974
+    ],
+    [
+     3.846965,
+     0.34043026,
+     2.4558005
+    ],
+    [
+     3.5105832,
+     0.25288677,
+     2.2963417
+    ]
+   ]
+  },
+  {
+   "legacy": true,
+   "bone": "weapon_offset",
+   "default": false,
+   "corners": [
+    [
+     3.5627418,
+     0.3797636,
+     2.5004635
+    ],
+    [
+     3.2827163,
+     0.42856932,
+     2.0412939
+    ],
+    [
+     3.0899577,
+     0.37985086,
+     2.501844
+    ],
+    [
+     3.139085,
+     0.42918062,
+     2.053031
+    ]
+   ]
+  },
+  {
+   "legacy": true,
+   "bone": "weapon_offset",
+   "default": false,
+   "corners": [
+    [
+     3.4079247,
+     0.15674257,
+     1.1161699
+    ],
+    [
+     3.397243,
+     0.15675974,
+     1.065051
+    ],
+    [
+     2.7458513,
+     0.15689063,
+     1.1106459
+    ],
+    [
+     2.7473533,
+     0.15690279,
+     1.0646049
+    ]
+   ]
+  },
+  {
+   "legacy": true,
+   "bone": "weapon_offset",
+   "default": false,
+   "corners": [
+    [
+     8.809509,
+     0.30299282,
+     4.0607734
+    ],
+    [
+     8.823167,
+     0.20776534,
+     3.9242773
+    ],
+    [
+     3.6486533,
+     0.30586362,
+     4.05659
+    ],
+    [
+     3.863415,
+     0.21151495,
+     3.9236202
+    ]
+   ]
+  },
+  {
+   "legacy": true,
+   "bone": "slide",
+   "default": false,
+   "corners": [
+    [
+     -1.2694545,
+     0.26448345,
+     3.4848018
+    ],
+    [
+     -1.1663823,
+     0.46228266,
+     3.5675392
+    ],
+    [
+     -1.3253169,
+     0.25319672,
+     3.303957
+    ],
+    [
+     -1.2258935,
+     0.46248198,
+     3.301509
+    ]
+   ]
+  },
+  {
+   "legacy": true,
+   "bone": "slide",
+   "default": true,
+   "corners": [
+    [
+     5.2275977,
+     0.536458,
+     3.0274153
+    ],
+    [
+     5.323227,
+     0.536438,
+     3.034077
+    ],
+    [
+     5.232944,
+     0.53646946,
+     2.965745
+    ],
+    [
+     5.307719,
+     0.53645325,
+     2.9793713
+    ]
+   ]
+  },
+  {
+   "legacy": false,
+   "bone": "slide",
+   "default": false,
+   "corners": [
+    [
+     2.255947,
+     0.58828354,
+     3.6930242
+    ],
+    [
+     2.6578636,
+     0.58818483,
+     2.8249698
+    ],
+    [
+     0.617402,
+     0.5881839,
+     3.7469034
+    ],
+    [
+     0.3598311,
+     0.5881839,
+     2.8360276
+    ]
+   ]
+  },
+  {
+   "legacy": false,
+   "bone": "slide",
+   "default": false,
+   "corners": [
+    [
+     7.7392387,
+     0.5881858,
+     3.24644
+    ],
+    [
+     7.716535,
+     0.5881853,
+     2.8809586
+    ],
+    [
+     2.2838175,
+     0.5881872,
+     3.3011866
+    ],
+    [
+     2.4705434,
+     0.58818483,
+     2.847395
+    ]
+   ]
+  },
+  {
+   "legacy": false,
+   "bone": "weapon_offset",
+   "default": false,
+   "corners": [
+    [
+     8.735577,
+     0.5850711,
+     3.2443242
+    ],
+    [
+     8.638667,
+     0.5875759,
+     2.9057145
+    ],
+    [
+     7.9407263,
+     0.58698225,
+     3.2540264
+    ],
+    [
+     7.9371653,
+     0.5873699,
+     2.8903666
+    ]
+   ]
+  },
+  {
+   "legacy": false,
+   "bone": "slide",
+   "default": false,
+   "corners": [
+    [
+     2.2571173,
+     0.5180392,
+     4.290955
+    ],
+    [
+     2.2470024,
+     0.5846424,
+     3.7739944
+    ],
+    [
+     0.988273,
+     0.52185917,
+     4.262456
+    ],
+    [
+     0.8385236,
+     0.5813074,
+     3.7931552
+    ]
+   ]
+  },
+  {
+   "legacy": false,
+   "bone": "weapon_offset",
+   "default": false,
+   "corners": [
+    [
+     -1.0813383,
+     0.5111766,
+     -1.4921079
+    ],
+    [
+     0.7114663,
+     0.501369,
+     -1.4938698
+    ],
+    [
+     -1.0652556,
+     0.51117706,
+     -1.7176017
+    ],
+    [
+     0.8518646,
+     0.50167465,
+     -1.7085629
+    ]
+   ]
+  },
+  {
+   "legacy": false,
+   "bone": "slide",
+   "default": false,
+   "corners": [
+    [
+     0.66548824,
+     0.5759134,
+     3.2605934
+    ],
+    [
+     0.5550165,
+     0.5881996,
+     2.8353293
+    ],
+    [
+     -1.0433798,
+     0.58818626,
+     3.5405219
+    ],
+    [
+     -1.2234654,
+     0.58818626,
+     2.855037
+    ]
+   ]
+  },
+  {
+   "legacy": false,
+   "bone": "slide",
+   "default": false,
+   "corners": [
+    [
+     0.07689524,
+     0.5930395,
+     4.0754724
+    ],
+    [
+     -0.1566422,
+     0.5881834,
+     3.34684
+    ],
+    [
+     -0.852491,
+     0.5881858,
+     4.075777
+    ],
+    [
+     -1.043655,
+     0.58818626,
+     3.5119758
+    ]
+   ]
+  },
+  {
+   "legacy": false,
+   "bone": "slide",
+   "default": false,
+   "corners": [
+    [
+     2.6437702,
+     0.49684048,
+     3.5721223
+    ],
+    [
+     7.73457,
+     0.49440455,
+     3.577459
+    ],
+    [
+     2.654538,
+     0.5686765,
+     3.3863053
+    ],
+    [
+     7.734257,
+     0.5695281,
+     3.3842182
+    ]
+   ]
+  },
+  {
+   "legacy": false,
+   "bone": "weapon_offset",
+   "default": false,
+   "corners": [
+    [
+     7.900234,
+     0.33658743,
+     4.0249186
+    ],
+    [
+     8.93078,
+     0.33451414,
+     4.0261326
+    ],
+    [
+     7.9601674,
+     0.5583644,
+     3.4133663
+    ],
+    [
+     8.802551,
+     0.55773973,
+     3.4112296
+    ]
+   ]
+  },
+  {
+   "legacy": false,
+   "bone": "weapon_offset",
+   "default": false,
+   "corners": [
+    [
+     4.347505,
+     0.3361926,
+     4.042445
+    ],
+    [
+     7.981657,
+     0.33587646,
+     4.0264735
+    ],
+    [
+     4.387093,
+     0.45003033,
+     3.7245693
+    ],
+    [
+     8.015273,
+     0.44625616,
+     3.7212055
+    ]
+   ]
+  },
+  {
+   "legacy": false,
+   "bone": "weapon_offset",
+   "default": false,
+   "corners": [
+    [
+     3.3481128,
+     0.5219104,
+     2.3925939
+    ],
+    [
+     3.5042636,
+     0.5213413,
+     2.2445903
+    ],
+    [
+     3.204705,
+     0.5181459,
+     2.249059
+    ],
+    [
+     3.3536859,
+     0.5200707,
+     2.0988162
+    ]
+   ]
+  },
+  {
+   "legacy": false,
+   "bone": "weapon_offset",
+   "default": false,
+   "corners": [
+    [
+     2.454517,
+     0.48257804,
+     4.060836
+    ],
+    [
+     3.7491388,
+     0.48017395,
+     4.067829
+    ],
+    [
+     2.460394,
+     0.51551473,
+     3.8960452
+    ],
+    [
+     3.8035903,
+     0.5150964,
+     3.894801
+    ]
+   ]
+  },
+  {
+   "legacy": false,
+   "bone": "weapon_offset",
+   "default": false,
+   "corners": [
+    [
+     2.2947533,
+     0.44137907,
+     2.7027626
+    ],
+    [
+     4.1442537,
+     0.44138002,
+     2.7342176
+    ],
+    [
+     2.9123492,
+     0.44138193,
+     2.4988618
+    ],
+    [
+     3.357059,
+     0.3868351,
+     2.0198088
+    ]
+   ]
+  },
+  {
+   "legacy": false,
+   "bone": "weapon_offset",
+   "default": false,
+   "corners": [
+    [
+     2.7576072,
+     0.20750618,
+     1.0849204
+    ],
+    [
+     3.405037,
+     0.20750594,
+     1.1026865
+    ],
+    [
+     2.710198,
+     0.2075057,
+     1.0367664
+    ],
+    [
+     3.3622177,
+     0.20750666,
+     1.0424808
+    ]
+   ]
+  },
+  {
+   "legacy": false,
+   "bone": "weapon_offset",
+   "default": false,
+   "corners": [
+    [
+     3.7452583,
+     0.44137955,
+     2.7326567
+    ],
+    [
+     8.305882,
+     0.45109463,
+     2.7174118
+    ],
+    [
+     3.7513623,
+     0.4413793,
+     2.408445
+    ],
+    [
+     8.277512,
+     0.4413967,
+     2.418018
+    ]
+   ]
+  },
+  {
+   "legacy": false,
+   "bone": "weapon_offset",
+   "default": false,
+   "corners": [
+    [
+     4.091169,
+     0.316581,
+     4.293758
+    ],
+    [
+     8.937935,
+     0.30531,
+     4.30308
+    ],
+    [
+     4.094086,
+     0.3922658,
+     4.2162933
+    ],
+    [
+     8.929075,
+     0.37694216,
+     4.235054
+    ]
+   ]
+  },
+  {
+   "legacy": false,
+   "bone": "slide",
+   "default": false,
+   "corners": [
+    [
+     -0.5476999,
+     0.43694305,
+     4.5407577
+    ],
+    [
+     -0.34020913,
+     0.44007683,
+     4.526578
+    ],
+    [
+     -0.51324,
+     0.44378662,
+     4.4137654
+    ],
+    [
+     -0.21706963,
+     0.4437828,
+     4.3991475
+    ]
+   ]
+  },
+  {
+   "legacy": false,
+   "bone": "slide",
+   "default": false,
+   "corners": [
+    [
+     -1.2512641,
+     0.23605251,
+     3.8056407
+    ],
+    [
+     -1.081687,
+     0.5207186,
+     3.940053
+    ],
+    [
+     -1.3155391,
+     0.24977398,
+     3.5526192
+    ],
+    [
+     -1.1911411,
+     0.51382494,
+     3.5457983
+    ]
+   ]
+  },
+  {
+   "legacy": false,
+   "bone": "slide",
+   "default": true,
+   "corners": [
+    [
+     5.452492,
+     0.58818626,
+     3.1635802
+    ],
+    [
+     5.5164266,
+     0.58818626,
+     3.164953
+    ],
+    [
+     5.447564,
+     0.5881853,
+     3.107589
+    ],
+    [
+     5.511508,
+     0.58818436,
+     3.110735
+    ]
+   ]
+  }
+ ]
+}
