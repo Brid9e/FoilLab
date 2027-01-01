@@ -5,13 +5,16 @@ import {
   Plus,
   Minus,
   Sun,
+  SunMedium,
+  Zap,
   Maximize,
   Minimize,
   Bookmark,
   Download,
+  Camera,
   Sticker as Decal,
   Layers3,
-  Boxes,
+  Blend,
   FolderClosed,
   CircleHelp,
   Check,
@@ -19,7 +22,7 @@ import {
   Trash2,
   Mouse,
   Rotate3D,
-  Scan,
+  RotateCcw,
   Shuffle,
   LoaderCircle,
   ChevronRight,
@@ -27,13 +30,27 @@ import {
   MousePointer2,
   Image as Picture,
 } from 'lucide-react'
-import { Studio, lights, type Status } from './scene/Studio'
+import { Studio, type Status } from './scene/Studio'
+import { lights, type Shot } from './scene/photo'
 import { guns, iconFor, wearName, sticker, artFor, preview, type Sticker } from './types'
 import { loadSaved, storeKey, useDesign, type Saved } from './history'
 import { Panels, Rifle, type Tab } from './Panels'
+import { PhotoDialog } from './PhotoDialog'
+import { OrientationBall } from './OrientationBall'
 
 const tabs: Tab[] = ['枪械', '皮肤', '贴纸']
 const slotIds = [0, 1, 2, 3, 4]
+const category: Record<string, string> = {
+  步枪: 'RIFLE',
+  手枪: 'PISTOL',
+  手套: 'GLOVES',
+  狙击步枪: 'SNIPER RIFLE',
+  匕首: 'KNIFE',
+  冲锋枪: 'SMG',
+  机枪: 'MACHINE GUN',
+  霰弹枪: 'SHOTGUN',
+  装备: 'EQUIPMENT',
+}
 type Modal = 'help' | 'saved' | 'save' | null
 
 export function App() {
@@ -42,6 +59,7 @@ export function App() {
   const [slot, select] = useState<number | null>(null)
   const [status, report] = useState<Status>('loading')
   const [modal, open] = useState<Modal>(null)
+  const [photo, showPhoto] = useState<Shot['scene'] | null>(null)
   const [saved, setSaved] = useState(loadSaved)
   const [title, rename] = useState('')
   const [expanded, expand] = useState(false)
@@ -84,9 +102,9 @@ export function App() {
       key ? slot + key : undefined,
     )
   }
-  function remove() {
-    change({ stickers: d.stickers.filter((s) => s.slot !== slot) })
-    select(null)
+  function remove(target: number) {
+    change({ stickers: d.stickers.filter((s) => s.slot !== target) })
+    if (target === slot) select(null)
   }
   function history(fn: () => void) {
     select(null)
@@ -143,7 +161,9 @@ export function App() {
         e.preventDefault()
         history(e.shiftKey ? forward : back)
       }
-      if ((e.key === 'Backspace' || e.key === 'Delete') && d.stickers.some((s) => s.slot === slot)) remove()
+      if (slot !== null && (e.key === 'Backspace' || e.key === 'Delete') && d.stickers.some((s) => s.slot === slot)) {
+        remove(slot)
+      }
     }
     window.addEventListener('keydown', key)
     return () => window.removeEventListener('keydown', key)
@@ -171,13 +191,6 @@ export function App() {
       message('已保存到「我的方案」')
     }
   }
-  function download() {
-    if (!scene.current || !ready) return
-    const a = document.createElement('a')
-    a.href = scene.current.capture().toDataURL('image/png')
-    a.download = gun.name + '-' + skin.cn + '-' + d.seed + '.png'
-    a.click()
-  }
   return (
     <div className={'app' + (expanded ? ' expanded' : '')}>
       <header>
@@ -196,7 +209,7 @@ export function App() {
               scene.current?.reset()
             }}
           >
-            <Boxes />
+            <Blend />
             创作工坊
           </button>
           <button title="我的方案" className={modal === 'saved' ? 'active' : ''} onClick={() => open('saved')}>
@@ -228,20 +241,18 @@ export function App() {
             <Bookmark />
             <span>保存方案</span>
           </button>
-          <button className="primary" title="导出图片" disabled={!ready} onClick={download}>
+          <button className="primary" title="导出图片" disabled={!ready} onClick={() => showPhoto(light)}>
             <Download />
             <span>导出图片</span>
           </button>
         </div>
       </header>
-      <main>
-        <section className={'stage light' + light} data-ready={status}>
-          <div className="grid" />
-          <div
-            className={'ghost gun' + (gun.name.length > 8 ? 2 : gun.name.length > 5 ? 1 : 0)}
-            aria-hidden="true"
-          >
-            {gun.name.toUpperCase()}
+      <main className={'light' + light}>
+        <section className="stage" data-ready={status}>
+          <div className="poster" aria-hidden="true">
+            <div className="sunburst" />
+            <div className="sight" />
+            <div className="sight right" />
           </div>
           <div className="shadow" />
           <div className="model" ref={mount} />
@@ -273,13 +284,20 @@ export function App() {
             </div>
           )}
           <div className="headline">
+            <div className="category">
+              <i />
+              {gun.type}
+              <span>/</span>
+              {category[gun.type]}
+            </div>
             <button
               className={'name' + (gun.name.length + skin.cn.length > 16 ? ' long-name' : '')}
               onClick={() => go('皮肤')}
+              title={name + ' · 更换皮肤'}
             >
               <strong>{gun.name}</strong>
               <i />
-              {skin.cn}
+              <span>{skin.cn}</span>
               <ChevronRight size={18} />
             </button>
             <div className="metadata">
@@ -311,19 +329,30 @@ export function App() {
                 message(lights[next].name + '灯光')
               }}
             >
-              <Sun />
+              {[<SunMedium />, <Sun />, <Zap />][light]}
+              <span>{lights[light].name}</span>
             </button>
-            <button className="tool" title="重置视角" onClick={() => scene.current?.reset()}>
-              <Scan />
+            <button
+              className="tool shoot"
+              title="写实截图"
+              aria-label="写实截图"
+              disabled={!ready}
+              onClick={() => showPhoto('real')}
+            >
+              <Camera />
+              <span>写实截图</span>
             </button>
-            <button className="tool" title={expanded ? '退出全屏' : '全屏预览'} onClick={() => expand(!expanded)}>
+            <button className="tool" title="重置视角" aria-label="重置视角" onClick={() => scene.current?.reset()}>
+              <RotateCcw />
+            </button>
+            <button className="tool" title={expanded ? '退出全屏' : '全屏预览'} aria-label={expanded ? '退出全屏' : '全屏预览'} onClick={() => expand(!expanded)}>
               {expanded ? <Minimize /> : <Maximize />}
             </button>
           </div>
           <div className="bottom" hidden={!gun.canSticker}>
             <div className="slots">
               <div className="slot-title">
-                <Decal size={16} />
+                <i />
                 已应用贴纸{' '}
                 <b>
                   {d.stickers.length}
@@ -344,15 +373,31 @@ export function App() {
               <div className="rack">
                 {slotIds.map((i) => {
                   const s = d.stickers.find((a) => a.slot === i)
+                  const stickerName = s ? artFor(s.id)?.cn || '自定义贴纸' : ''
+                  const label = s ? '编辑' + stickerName : '添加贴纸 ' + (i + 1)
                   return (
-                    <button
-                      key={i}
-                      className={'slot' + (slot === i && tab === '贴纸' ? ' focus' : '') + (s ? '' : ' free')}
-                      title={s ? '编辑' + (artFor(s.id)?.cn || '自定义贴纸') : '添加贴纸 ' + (i + 1)}
-                      onClick={() => go('贴纸', slot === i ? null : i)}
-                    >
-                      {s ? <img src={iconFor(s.id)} alt="" /> : <Plus size={21} />}
-                    </button>
+                    <div className="slot-wrap" key={i}>
+                      <button
+                        className={s ? 'slot' : 'slot free'}
+                        title={label}
+                        aria-label={label}
+                        aria-pressed={slot === i && tab === '贴纸'}
+                        onClick={() => go('贴纸', slot === i ? null : i)}
+                      >
+                        <small>0{i + 1}</small>
+                        {s ? <img src={iconFor(s.id)} alt="" /> : <Plus size={21} />}
+                      </button>
+                      {s && (
+                        <button
+                          className="slot-remove"
+                          title="删除贴纸"
+                          aria-label={`删除贴纸 ${i + 1} · ${stickerName}`}
+                          onClick={() => remove(i)}
+                        >
+                          <X size={13} />
+                        </button>
+                      )}
+                    </div>
                   )
                 })}
               </div>
@@ -367,10 +412,12 @@ export function App() {
               <Mouse />
               滚轮缩放
             </span>
-            <span>
-              <Hand />
-              拖动贴纸
-            </span>
+            {gun.canSticker && (
+              <span>
+                <Hand />
+                拖动贴纸
+              </span>
+            )}
           </div>
           <div className="zoom">
             <button title="缩小" onClick={() => scene.current?.zoom(1.18)}>
@@ -381,11 +428,12 @@ export function App() {
               <Plus size={17} />
             </button>
           </div>
+          {scene.current && <OrientationBall studio={scene.current} />}
         </section>
         <aside>
           <div className="tabs">
             {tabs.map((t, i) => (
-              <button key={t} className={tab === t ? 'active' : ''} onClick={() => go(t)}>
+              <button key={t} aria-pressed={tab === t} className={tab === t ? 'active' : ''} onClick={() => go(t)}>
                 {[<Rifle />, <Layers3 size={19} />, <Decal size={19} />][i]}
                 {t}
               </button>
@@ -400,11 +448,19 @@ export function App() {
             update={change}
             add={add}
             edit={edit}
-            remove={remove}
             message={message}
           />
         </aside>
       </main>
+      {photo !== null && scene.current && (
+        <PhotoDialog
+          studio={scene.current}
+          name={name}
+          initial={photo}
+          filename={gun.name + '-' + skin.cn + '-' + d.seed}
+          close={() => showPhoto(null)}
+        />
+      )}
       {modal && (
         <div className="scrim" onClick={() => open(null)}>
           <section
@@ -435,7 +491,7 @@ export function App() {
                 </p>
                 <p>
                   <Picture />
-                  方案仅保存在当前浏览器，导出的 PNG 保留当前视角和灯光。
+                  「导出图片」可选择海报或渐变背景。「写实截图」可调灯光和投影。导出沿用当前视角，方案保存在当前浏览器。
                 </p>
                 <small>模型和材质取自 ChainSkins 转换的 CS2 资源。网页光照与游戏有差异，效果仅供预览。</small>
               </div>

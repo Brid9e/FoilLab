@@ -3,7 +3,6 @@ import { useRef, useState, useEffect, type ReactNode } from 'react'
 import {
   Check,
   Dices,
-  Trash2,
   RotateCcw,
   Upload,
   Move,
@@ -99,11 +98,10 @@ type Props = {
   update: (v: Partial<Design>, key?: string) => void
   add: (id: string) => void
   edit: (v: Partial<Sticker>, key?: string) => void
-  remove: () => void
   message: (s: string) => void
   setTab: (t: Tab) => void
 }
-export function Panels({ d, tab, slot, select, update, add, edit, remove, message, setTab }: Props) {
+export function Panels({ d, tab, slot, select, update, add, edit, message, setTab }: Props) {
   const upload = useRef<HTMLInputElement>(null)
   const [weapons, browse] = useState(blankWeapon)
   const [skins, filterSkins] = useState(blankWeapon)
@@ -138,7 +136,7 @@ export function Panels({ d, tab, slot, select, update, add, edit, remove, messag
           涂装参数{' '}
           <button
             className="subtle"
-            onClick={() => update({ wear: Math.min(skin.floatMax, Math.max(skin.floatMin, 0.035)), seed: 661 })}
+            onClick={() => update({ wear: Math.min(skin.floatMax, Math.max(skin.floatMin, 0.035)), seed: 1 })}
           >
             <RotateCcw size={14} />
             重置
@@ -189,9 +187,6 @@ export function Panels({ d, tab, slot, select, update, add, edit, remove, messag
               {kinds[art?.kind || 'paper']} · 贴纸位 0{active.slot + 1}
             </p>
           </div>
-          <button className="tool danger" title="删除贴纸" onClick={remove}>
-            <Trash2 size={18} />
-          </button>
         </div>
         <p className="tip">
           <Move size={15} />

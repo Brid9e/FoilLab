@@ -312,6 +312,14 @@ export class WeaponFinish {
               diffuseColor.rgb = mix(diffuseColor.rgb, so2.color, a);
             }
           }
+          // The sticker sample is only available here, after the base metal/roughness chunks.
+          roughnessFactor = mix(roughnessFactor, gStickerRough, gSticker);
+          metalnessFactor = mix(metalnessFactor, gStickerMetal, gSticker);
+          #ifdef FOIL_PHOTO
+            // Break up broad softbox reflections with the weapon's own surface grain.
+            float grain = texture2D(uGrunge, vMapUv * 2.0).r;
+            roughnessFactor = clamp(roughnessFactor + (0.55 - grain) * 0.12 * (1.0 - gSticker), 0.14, 1.0);
+          #endif
           if (uPearl != 0.0) {
             float pa = uPearl * (1.0 - dot(normalize(vViewPosition), normal)) * gPearlMask;
             vec3 a = diffuseColor.rgb, k = vec3(0.57735);
@@ -364,16 +372,20 @@ export class WeaponFinish {
             vec3 irid = hn * min(l / dot(hn, vec3(0.2125, 0.7154, 0.0721)), 3.0 * l * max(hue.r, max(hue.g, hue.b)));
             material.specularColor = clamp(mix(s0, irid, uIridStrength * gPearlMask), 0.0, 1.0);
           }`)
+        .replace('#include <aomap_fragment>', `#include <aomap_fragment>
+          #if defined(FOIL_PHOTO) && !defined(USE_AOMAP)
+            float cavity = mix(0.28, 1.0, sqrt(clamp(aoIn.r, 0.0, 1.0)));
+            reflectedLight.indirectDiffuse *= cavity;
+            reflectedLight.indirectSpecular *= cavity;
+          #endif`)
         .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
           ${srcRough ? 'roughnessFactor = texture2D(roughnessMap, vRoughnessMapUv).r;' : ''}
-          roughnessFactor = gRoughOv >= 0.0 ? gRoughOv : mix(roughnessFactor, gPaintRough, gPaint);
-          roughnessFactor = mix(roughnessFactor, gStickerRough, gSticker);`)
+          roughnessFactor = gRoughOv >= 0.0 ? gRoughOv : mix(roughnessFactor, gPaintRough, gPaint);`)
         .replace('#include <metalnessmap_fragment>', `#include <metalnessmap_fragment>
           #ifdef USE_ROUGHNESSMAP
             metalnessFactor = texture2D(roughnessMap, vRoughnessMapUv).${srcRough ? 'g' : 'b'};
           #endif
           metalnessFactor = gMetalOv >= 0.0 ? gMetalOv : mix(metalnessFactor, gMetalPaint, gPaint);
-          metalnessFactor = mix(metalnessFactor, gStickerMetal, gSticker);
           ${debug === 19 || debug === 20 ? `gDbgRgb = vec3(texture2D(${debug === 19 ? 'roughnessMap, vRoughnessMapUv).r' : 'roughnessMap, vRoughnessMapUv).g'});` : ''}
           ${debug === 24 ? 'gDbgRgb = vec3(metalnessFactor);' : debug === 25 ? 'gDbgRgb = vec3(roughnessFactor);' : ''}
           ${debug ? 'metalnessFactor = 0.0; roughnessFactor = 1.0;' : ''}`)

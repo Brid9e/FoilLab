@@ -11,14 +11,14 @@ import {
   SlidersHorizontal,
   PackageOpen,
 } from 'lucide-react'
-import { sources, guns, arts, preview, type Art, type Design, type Skin } from './types'
+import { sources, guns, arts, preview, sourceIcon, type Art, type Design, type Skin } from './types'
 export const kinds: Record<string, string> = {
   holo: '全息',
   foil: '闪亮',
   gold: '金色',
   glitter: '闪耀',
   paper: '普通',
-  lenticular: '光栅',
+  lenticular: '透镜',
   embroidered: '刺绣',
 }
 const byId = new Map(sources.map((s) => [s.id, s]))
@@ -67,7 +67,7 @@ function sourceOptions(items: { sourceIds: string[] }[]) {
       label: s.label,
       count: counts.get(s.id)!,
       search: norm(s.label + s.name + s.english),
-      icon: s.group === '其他' ? undefined : import.meta.env.BASE_URL + 'source-icon/' + s.id,
+      icon: s.group === '其他' ? undefined : sourceIcon(s.id),
     }))
 }
 const events = new Map<string, Art[]>()
@@ -354,6 +354,7 @@ export function WeaponLibrary({
             <button
               key={t}
               className={type === t ? 'on' : ''}
+              aria-pressed={type === t}
               onClick={() =>
                 set({
                   ...state,
@@ -425,7 +426,10 @@ export const blankArt = { major: '', capsule: '', kind: '', q: '' }
 export function useArtResults({ major, capsule, kind, q }: ArtSearch) {
   const sources = useMemo(() => sourceOptions(major ? (events.get(major) ?? []) : arts), [major])
   const filtered = useMemo(() => {
-    const terms = q.trim().split(/\s+/).map(norm)
+    // Some holographic stickers also have "lenticular" in their internal ID.
+    const terms = q.trim().split(/\s+/).map(norm).map((t) =>
+      t === 'lenticular' || t === '光栅' ? kinds.lenticular : t,
+    )
     return arts.filter(
       (a, i) =>
         (!major || major === (a.major || '非 Major')) &&
@@ -478,7 +482,12 @@ export function StickerLibrary({
       <div className="filters materials">
         <div className="kind-row">
           {['', ...Object.keys(kinds)].map((k) => (
-            <button key={k} className={k === kind ? 'on' : ''} onClick={() => set({ ...state, kind: k })}>
+            <button
+              key={k}
+              aria-pressed={k === kind}
+              className={k === kind ? 'on' : ''}
+              onClick={() => set({ ...state, kind: k })}
+            >
               {kinds[k] || '全部'}
             </button>
           ))}

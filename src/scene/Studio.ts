@@ -9,13 +9,10 @@ import { isGlove, setGloveSeed, ModelLoader, setWeaponSeed, type LoadSink } from
 import { WeaponAttachments } from '@/lib/viewer/weapon-attachments'
 import { AttachmentEditor, type EditorEvents } from '@/lib/viewer/attachment-editor'
 import { base, guns, type Design } from '../types'
+import { lights, outputSize, renderPhoto, type Shot } from './photo'
+import { IS_MOBILE_DEVICE } from '../lib/device'
 
 export type Status = 'loading' | 'updating' | 'ready' | 'failed'
-export const lights = [
-  { name: '影棚', key: 0xfff9f6, fill: 0xc0d6ff, exposure: 0.98, bg: ['#50536c', '#181922'] },
-  { name: '日光', key: 0xfff1d6, fill: 0xffe0ad, exposure: 1.34, bg: ['#827869', '#29252a'] },
-  { name: '霓虹', key: 0x92cfff, fill: 0xff5abe, exposure: 1.12, bg: ['#48427d', '#171327'] },
-]
 export class Studio {
   private renderer = new T.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true })
   private scene = new T.Scene()
@@ -33,8 +30,9 @@ export class Studio {
   private disposed = false
   private shown?: Design
   private wanted?: Design
-  private active?: { apply: (d: Design) => Promise<void>; dispose: () => void }
+  private active?: { holder: T.Group; apply: (d: Design) => Promise<void>; dispose: () => void }
   private theme = 0
+  private viewListeners = new Set<(q: T.Quaternion) => void>()
   constructor(
     private host: HTMLElement,
     private events: EditorEvents,
@@ -78,7 +76,61 @@ export class Studio {
       this.frame = requestAnimationFrame(() => {
         this.frame = 0
         this.renderer.render(this.scene, this.camera)
+        if (this.viewListeners.size) {
+          const q = this.camera.quaternion.clone()
+          this.viewListeners.forEach((notify) => notify(q))
+        }
       })
+  }
+  observeView(listener: (q: T.Quaternion) => void) {
+    this.viewListeners.add(listener)
+    listener(this.camera.quaternion.clone())
+    return () => {
+      this.viewListeners.delete(listener)
+    }
+  }
+  viewQuaternion() {
+    return this.camera.quaternion.clone()
+  }
+  // OrbitControls keeps its own copy of the camera's up vector. Refresh it so
+  // free rotation from the orientation ball carries over to normal orbiting.
+  private syncOrbitUp() {
+    const controls = this.controls as unknown as { _quat?: T.Quaternion; _quatInverse?: T.Quaternion }
+    if (!controls._quat || !controls._quatInverse) return
+    controls._quat.setFromUnitVectors(this.camera.up, new T.Vector3(0, 1, 0))
+    controls._quatInverse.copy(controls._quat).invert()
+  }
+  private turnView(q: T.Quaternion) {
+    const target = this.controls.target
+    this.camera.position.sub(target).applyQuaternion(q).add(target)
+    this.camera.up.applyQuaternion(q).normalize()
+    this.camera.quaternion.premultiply(q)
+    this.syncOrbitUp()
+    this.controls.update()
+    this.draw()
+  }
+  // Free trackball rotation around the screen's own axes (includes roll).
+  rotateView(dxDeg: number, dyDeg: number, rollDeg = 0) {
+    const q = this.camera.quaternion
+    const up = new T.Vector3(0, 1, 0).applyQuaternion(q)
+    const right = new T.Vector3(1, 0, 0).applyQuaternion(q)
+    const turn = new T.Quaternion().setFromAxisAngle(right, -T.MathUtils.degToRad(dyDeg))
+    turn.multiply(new T.Quaternion().setFromAxisAngle(up, -T.MathUtils.degToRad(dxDeg)))
+    if (rollDeg) {
+      const back = new T.Vector3(0, 0, 1).applyQuaternion(q)
+      turn.premultiply(new T.Quaternion().setFromAxisAngle(back, -T.MathUtils.degToRad(rollDeg)))
+    }
+    this.turnView(turn)
+  }
+  snapView(axis: 'x' | 'y' | 'z', sign: 1 | -1 = 1) {
+    const dir = new T.Vector3(axis === 'x' ? sign : 0, axis === 'y' ? sign : 0, axis === 'z' ? sign : 0)
+    const distance = this.camera.position.distanceTo(this.controls.target)
+    const vertical = Math.abs(dir.y) > 0.9
+    this.camera.up.set(0, vertical ? 0 : 1, vertical ? -sign : 0)
+    this.camera.position.copy(this.controls.target).addScaledVector(dir, distance)
+    this.syncOrbitUp()
+    this.controls.update()
+    this.draw()
   }
   private resize() {
     const w = this.host.clientWidth || 1,
@@ -98,6 +150,8 @@ export class Studio {
     this.controls.target.set(0, 0, 0)
     this.controls.minDistance = this.distance * 0.18
     this.controls.maxDistance = this.distance * 2.5
+    this.camera.up.set(0, 1, 0)
+    this.syncOrbitUp()
     this.camera.position.set(0.045, 0.33, 1).setLength(this.distance)
     this.controls.update()
     this.draw()
@@ -246,10 +300,27 @@ export class Studio {
         previous = state
         if (stickersChanged && gun.canSticker) await attach.setStickers(state.stickers)
       }
-      return { apply, dispose, size: new T.Vector3(Math.max(size.x, size.z), size.y, Math.min(size.x, size.z)) }
+      return { holder, apply, dispose, size: new T.Vector3(Math.max(size.x, size.z), size.y, Math.min(size.x, size.z)) }
     } catch (err) {
       dispose()
       throw err
+    }
+  }
+  photoSession() {
+    // Freeze framing even if the viewport rotates while the dialog is open.
+    const camera = this.camera.clone()
+    const edge = Math.min(IS_MOBILE_DEVICE ? 1600 : 2560, this.renderer.capabilities.maxTextureSize)
+    return {
+      ...outputSize(camera.aspect, edge),
+      render: (shot: Shot, preview: boolean) => {
+        if (!this.active || this.busy || this.disposed) throw Error('Model not ready')
+        try {
+          const size = preview ? Math.min(1024, edge) : edge
+          return renderPhoto(this.renderer, camera, this.active.holder, shot, this.extent.length(), size, this.env.texture)
+        } finally {
+          this.renderer.render(this.scene, this.camera)
+        }
+      },
     }
   }
   capture(width?: number) {
@@ -272,6 +343,7 @@ export class Studio {
   }
   dispose() {
     this.disposed = true
+    this.viewListeners.clear()
     this.observer.disconnect()
     this.controls.dispose()
     this.active?.dispose()
