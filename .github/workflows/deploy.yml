@@ -4,6 +4,13 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      scope:
+        description: '下载的资源范围（all / models,skins,previews,stickers），留空使用仓库变量 ASSET_SCOPE'
+        default: ''
+      only:
+        description: '只下载指定枪械，逗号分隔的武器 ID（如 weapon_ak47,weapon_glock）'
+        default: ''
 
 permissions:
   contents: read
@@ -27,6 +34,17 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - uses: actions/cache@v4
+        if: ${{ inputs.scope || vars.ASSET_SCOPE }}
+        with:
+          path: .asset-cache
+          key: foillab-assets-${{ hashFiles('public/catalog.json', 'scripts/fetch-assets.mjs') }}
+      - name: Download catalog assets
+        if: ${{ inputs.scope || vars.ASSET_SCOPE }}
+        env:
+          ASSET_SCOPE: ${{ inputs.scope || vars.ASSET_SCOPE }}
+          ASSET_ONLY: ${{ inputs.only || vars.ASSET_ONLY }}
+        run: node scripts/fetch-assets.mjs
       - run: pnpm build
       - uses: actions/configure-pages@v5
         with:
