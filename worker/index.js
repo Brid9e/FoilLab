@@ -43,25 +43,25 @@ export default {
     }
 
     const upstreamUrl = UPSTREAM + url.pathname + url.search
+    const headers = { 'User-Agent': 'FoilLab-Asset-Proxy/1.0', Accept: '*/*' }
+    const range = request.headers.get('Range')
+    if (range) headers.Range = range
     let upstream
     try {
-      upstream = await fetch(upstreamUrl, {
-        method: request.method,
-        headers: request.headers.has('Range') ? { Range: request.headers.get('Range') } : undefined,
-        redirect: 'error',
-      })
+      // Workers fetch does not support redirect: 'error'; let it follow normally.
+      upstream = await fetch(upstreamUrl, { method: request.method, headers })
     } catch (err) {
-      return fail(502, 'Upstream unavailable', env)
+      return fail(502, 'Upstream unavailable: ' + (err instanceof Error ? err.message : String(err)), env)
     }
 
-    const headers = new Headers(upstream.headers)
-    for (const [key, value] of Object.entries(corsHeaders(env))) headers.set(key, value)
-    headers.delete('set-cookie')
-    headers.set('X-Proxy', 'foillab-assets')
+    const responseHeaders = new Headers(upstream.headers)
+    for (const [key, value] of Object.entries(corsHeaders(env))) responseHeaders.set(key, value)
+    responseHeaders.delete('set-cookie')
+    responseHeaders.set('X-Proxy', 'foillab-assets')
     return new Response(request.method === 'HEAD' ? null : upstream.body, {
       status: upstream.status,
       statusText: upstream.statusText,
-      headers,
+      headers: responseHeaders,
     })
   },
 }
