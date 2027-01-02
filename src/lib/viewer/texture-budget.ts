@@ -49,7 +49,7 @@ function scratchGl(): { gl: WebGL2RenderingContext; program: WebGLProgram } {
  * The image shrunk to fit the cap, or null when it already fits. Shrunk on the GPU, not a 2D canvas or createImageBitmap:
  * those premultiply alpha on Safari, and masks and normals keep data in every channel (the wood went red and black).
  */
-export function fitToCap(image: HTMLImageElement): Pixels | null {
+export function fitToCap(image: HTMLImageElement | ImageBitmap): Pixels | null {
   const scale = cap / Math.max(image.width, image.height)
   if (scale >= 1) return null
   const width = Math.max(1, Math.round(image.width * scale)), height = Math.max(1, Math.round(image.height * scale))

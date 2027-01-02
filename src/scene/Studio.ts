@@ -11,6 +11,7 @@ import { AttachmentEditor, type EditorEvents } from '@/lib/viewer/attachment-edi
 import { base, guns, type Design } from '../types'
 import { lights, outputSize, renderPhoto, type Shot } from './photo'
 import { IS_MOBILE_DEVICE } from '../lib/device'
+import { isAbortError, throwIfAborted } from '@/lib/assets/packs'
 
 export type Status = 'loading' | 'updating' | 'ready' | 'failed'
 export class Studio {
@@ -31,6 +32,8 @@ export class Studio {
   private shown?: Design
   private wanted?: Design
   private active?: { holder: T.Group; apply: (d: Design) => Promise<void>; dispose: () => void }
+  private loading?: { design: Design; controller: AbortController }
+  private activeController?: AbortController
   private theme = 0
   private viewListeners = new Set<(q: T.Quaternion) => void>()
   constructor(
@@ -161,59 +164,103 @@ export class Studio {
     this.camera.position.sub(c.target).multiplyScalar(factor).add(c.target)
     c.update()
   }
-  // Only one large GLB / paint-kit decode at a time. Coalesce pending UI changes.
+  private static sameModel(a: Design | undefined, b: Design | undefined) {
+    return !!a && !!b && a.gun === b.gun && a.skin === b.skin
+  }
+  // Only one large GLB / paint-kit decode at a time. Switching gun or skin aborts the
+  // in-flight requests of the previous model so the new one can start immediately.
   async sync(d: Design) {
     this.wanted = d
-    if (this.busy || this.disposed) return
+    if (this.disposed) return
+    if (this.busy) {
+      if (this.loading && !Studio.sameModel(this.loading.design, d)) this.loading.controller.abort()
+      if (this.active && !Studio.sameModel(this.shown, d)) this.activeController?.abort()
+      return
+    }
     this.busy = true
-    const matches = (a: Design | undefined, b: Design) => a?.gun === b.gun && a.skin === b.skin
     try {
-      do {
-        const target: Design = this.wanted
-        try {
-          if (!this.active || !matches(this.shown, target)) {
-            this.status('loading')
-            this.active?.dispose()
+      while (!this.disposed) {
+        const target = this.wanted
+        if (!target) break
+        if (!this.active || !Studio.sameModel(this.shown, target)) {
+          this.status('loading')
+          this.loading?.controller.abort()
+          this.loading = undefined
+          if (this.active) {
+            this.activeController?.abort()
+            this.active.dispose()
             this.active = undefined
-            this.draw()
-            const next = await this.load(target)
-            if (this.disposed || !matches(this.wanted, target)) {
-              next.dispose()
-              continue
-            }
-            this.active = next
-            this.extent.copy(next.size)
-            this.reset()
-          } else if (target.stickers.some((s, i) => s.id !== this.shown?.stickers[i]?.id)) {
-            this.status('updating')
+            this.activeController = undefined
           }
-          const latest: Design = this.wanted
-          await this.active.apply(latest)
-          if (this.disposed) break
-          this.shown = latest
-          if (this.wanted === latest) {
-            this.draw()
-            this.status('ready')
+          this.shown = undefined
+          this.draw()
+          const controller = new AbortController()
+          this.loading = { design: target, controller }
+          let next: Awaited<ReturnType<Studio['load']>>
+          try {
+            next = await this.load(target, controller.signal)
+          } catch (error) {
+            const wasAborted = controller.signal.aborted
+            if (this.loading?.controller === controller) this.loading = undefined
+            controller.abort()
+            if (this.disposed) break
+            if (wasAborted || isAbortError(error) || !Studio.sameModel(this.wanted, target)) continue
+            console.error(error)
+            this.status('failed')
             break
           }
+          if (this.loading?.controller === controller) this.loading = undefined
+          if (controller.signal.aborted || this.disposed || !Studio.sameModel(this.wanted, target)) {
+            controller.abort()
+            next.dispose()
+            continue
+          }
+          this.active = next
+          this.activeController = controller
+          this.shown = target
+          this.extent.copy(next.size)
+          this.reset()
+        }
+        if (!this.active) continue
+        const latest: Design | undefined = this.wanted
+        if (!latest || !Studio.sameModel(this.shown, latest)) continue
+        if (latest.stickers.some((s, i) => s.id !== this.shown?.stickers[i]?.id)) this.status('updating')
+        try {
+          await this.active.apply(latest)
         } catch (error) {
           if (this.disposed) break
-          this.active?.dispose()
-          this.active = undefined
-          if (this.wanted !== target) continue
+          if (this.activeController?.signal.aborted || !Studio.sameModel(this.wanted, latest)) continue
           console.error(error)
+          this.activeController?.abort()
+          this.active.dispose()
+          this.active = undefined
+          this.activeController = undefined
+          this.shown = undefined
           this.status('failed')
           break
         }
-      } while (!this.disposed)
+        if (this.disposed) break
+        if (!Studio.sameModel(this.shown, latest)) continue
+        if (!Studio.sameModel(this.wanted, latest)) continue
+        this.shown = latest
+        if (this.wanted === latest) {
+          this.draw()
+          this.status('ready')
+          break
+        }
+      }
     } finally {
       this.busy = false
     }
   }
-  private async load(d: Design) {
+  private async load(d: Design, signal: AbortSignal) {
     const gun = guns[d.gun],
       skin = gun.skins[d.skin]
-    const [meta, kit] = await Promise.all([loadItemData(base, gun.id), loadKitData(base, skin.kit)])
+    const [meta, kit] = await Promise.all([
+      loadItemData(base, gun.id, signal),
+      loadKitData(base, skin.kit, signal),
+    ])
+    throwIfAborted(signal)
     const item = catalogItem(meta, kit, d.seed)
 
     // AK models have four preset anchors. Use a separate editable UV anchor for the magazine.
@@ -223,13 +270,14 @@ export class Studio {
     if (slots?.length && gun.id === 'weapon_deagle')
       slots[4] = { ...slots[3], offset: [-0.142, -0.368], scale: 10, rotation: 0 }
     const sink: LoadSink = { finishes: [], disposables: [] }
-    const textures = new TextureSource(base, this.renderer)
+    const textures = new TextureSource(base, this.renderer, signal)
     const loader = new ModelLoader(
       this.renderer,
       textures,
       new GLTFLoader().setMeshoptDecoder(MeshoptDecoder),
       { assetBase: base },
       sink,
+      signal,
     )
     let root: T.Object3D | undefined,
       editor: AttachmentEditor | undefined,
@@ -248,6 +296,7 @@ export class Studio {
     }
     try {
       const model = (root = item.style === 'glove' ? await loader.gloves(item) : await loader.weapon(item))
+      throwIfAborted(signal)
       const bounds = new T.Box3()
       if (gun.id === 'weapon_c4') model.quaternion.setFromAxisAngle(new T.Vector3(0, 1, 1).normalize(), Math.PI)
       if (gun.type === '匕首') {
@@ -343,6 +392,8 @@ export class Studio {
   }
   dispose() {
     this.disposed = true
+    this.loading?.controller.abort()
+    this.activeController?.abort()
     this.viewListeners.clear()
     this.observer.disconnect()
     this.controls.dispose()

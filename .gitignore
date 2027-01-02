@@ -3,4 +3,5 @@ dist
 .DS_Store
 *.local
 .asset-cache/
+public/assets/packs/
 package-lock.json

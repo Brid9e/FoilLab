@@ -1,4 +1,5 @@
 import type { StickerDef } from '@/lib/materials/sticker'
+import { abortError, assetFetch } from '@/lib/assets/packs'
 
 
 /** A sticker slot: the placement in the weapon's sticker UVs (UV1). rotation in turns. */
@@ -131,44 +132,45 @@ export interface AttachmentIndex {
   charmByIndex: Map<number, CharmDef>
 }
 
-const loaded = new Map<string, Promise<AttachmentIndex>>()
+const loaded = new Map<string, AttachmentIndex>()
 
 /** Every sticker (index only) and charm (in full); loaded once per asset root. */
-export function loadAttachments(base: string): Promise<AttachmentIndex> {
-  let p = loaded.get(base)
-  if (!p) {
-    p = (async () => {
-      const [st, ch] = await Promise.all([
-        fetch(base + 'extracted/viewer/stickers.json').then((r) => r.json()) as Promise<{ scratches: string; stickers: [string, string, string | null, string, number][] }>,
-        fetch(base + 'extracted/viewer/charms.json').then((r) => r.json()) as Promise<{ charms: CharmDef[] }>,
-      ])
-      const stickers = st.stickers.map(([id, name, rarity, kind, index]) => ({ id, name, rarity, kind, index }))
-      return {
-        scratches: st.scratches, stickers, sticker: new Map(stickers.map((s) => [s.id, s])),
-        stickerByIndex: new Map(stickers.map((s) => [s.index, s])),
-        charms: ch.charms, charm: new Map(ch.charms.map((c) => [c.id, c])),
-        charmByIndex: new Map(ch.charms.map((c) => [c.index, c])),
-      }
-    })()
-    p.catch(() => loaded.delete(base))
-    loaded.set(base, p)
+export async function loadAttachments(base: string, signal?: AbortSignal): Promise<AttachmentIndex> {
+  const cached = loaded.get(base)
+  if (cached) return cached
+  const [stRes, chRes] = await Promise.all([
+    assetFetch(base + 'extracted/viewer/stickers.json', { signal }),
+    assetFetch(base + 'extracted/viewer/charms.json', { signal }),
+  ])
+  if (!stRes.ok) throw new Error('stickers.json: HTTP ' + stRes.status)
+  if (!chRes.ok) throw new Error('charms.json: HTTP ' + chRes.status)
+  const [st, ch] = await Promise.all([
+    stRes.json() as Promise<{ scratches: string; stickers: [string, string, string | null, string, number][] }>,
+    chRes.json() as Promise<{ charms: CharmDef[] }>,
+  ])
+  if (signal?.aborted) throw abortError()
+  const stickers = st.stickers.map(([id, name, rarity, kind, index]) => ({ id, name, rarity, kind, index }))
+  const index: AttachmentIndex = {
+    scratches: st.scratches, stickers, sticker: new Map(stickers.map((s) => [s.id, s])),
+    stickerByIndex: new Map(stickers.map((s) => [s.index, s])),
+    charms: ch.charms, charm: new Map(ch.charms.map((c) => [c.id, c])),
+    charmByIndex: new Map(ch.charms.map((c) => [c.index, c])),
   }
-  return p
+  loaded.set(base, index)
+  return index
 }
 
-const stickerDefs = new Map<string, Promise<StickerDef>>()
+const stickerDefs = new Map<string, StickerDef>()
 
 /** A sticker's material (one file per sticker). */
-export function loadStickerDef(base: string, id: string): Promise<StickerDef> {
+export async function loadStickerDef(base: string, id: string, signal?: AbortSignal): Promise<StickerDef> {
   const key = base + id
-  let p = stickerDefs.get(key)
-  if (!p) {
-    p = fetch(base + 'extracted/viewer/stickers/' + encodeURIComponent(id) + '.json').then((r) => {
-      if (!r.ok) throw new Error('No sticker ' + id)
-      return r.json() as Promise<StickerDef>
-    })
-    p.catch(() => stickerDefs.delete(key))
-    stickerDefs.set(key, p)
-  }
-  return p
+  const cached = stickerDefs.get(key)
+  if (cached) return cached
+  const r = await assetFetch(base + 'extracted/viewer/stickers/' + encodeURIComponent(id) + '.json', { signal })
+  if (!r.ok) throw new Error('No sticker ' + id)
+  const def = (await r.json()) as StickerDef
+  if (signal?.aborted) throw abortError()
+  stickerDefs.set(key, def)
+  return def
 }

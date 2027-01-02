@@ -2,6 +2,7 @@ import { GloveFinish, LAYER_SETS, packLayers, type Vmat } from '@/lib/materials/
 import { GloveV2Finish } from '@/lib/materials/glove2'
 import * as THREE from 'three'
 import type { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
+import { abortError, assetFetch, throwIfAborted } from '@/lib/assets/packs'
 import { GAME_ROOT, VIEWER_DATA, type DrawCall } from '@/lib/data/catalog'
 import { SHARED, type GloveItem } from '@/lib/data/items'
 import { kitRolls, valveRandom, weaponRolls } from '@/lib/data/rng'
@@ -32,7 +33,19 @@ export class ModelLoader {
     readonly gltf: GLTFLoader,
     private readonly opts: SkinViewerOptions,
     private readonly sink: LoadSink,
+    readonly signal?: AbortSignal,
   ) {}
+  private async loadModel(url: string): Promise<THREE.Object3D> {
+    throwIfAborted(this.signal)
+    const res = await assetFetch(url, { signal: this.signal })
+    if (!res.ok) throw new Error(`Model: HTTP ${res.status}`)
+    const buffer = await res.arrayBuffer()
+    throwIfAborted(this.signal)
+    const gltf = await this.gltf.parseAsync(buffer, this.opts.assetBase)
+    throwIfAborted(this.signal)
+    if (this.signal?.aborted) throw abortError()
+    return gltf.scene
+  }
   plainMaterial(call: DrawCall): THREE.Material {
     const character = call.shader === 'csgo_character.vfx'
     const m = new THREE.MeshPhysicalMaterial({ roughness: 1, metalness: 1, name: call.material.split('/').pop() })
@@ -93,7 +106,7 @@ export class ModelLoader {
       surfacePath ? t.load(surfacePath, false) : t.blank,
     ])
     const composite = item.style === 'composite'
-      ? await WeaponComposite.create(this.renderer, this.opts.assetBase, item.composite, (path, srgb) => (path.endsWith('.exr') ? t.exr(path) : t.load(path, srgb)))
+      ? await WeaponComposite.create(this.renderer, this.opts.assetBase, item.composite, (path, srgb) => (path.endsWith('.exr') ? t.exr(path) : t.load(path, srgb)), this.signal)
       : null
     const glitterPath = item.style === 'composite' ? item.composite.materialTextures?.g_tGlitterNormal : undefined
     const glitterNormal = glitterPath ? await t.load(glitterPath, false) : null
@@ -112,7 +125,7 @@ export class ModelLoader {
       partFinishes[material] = await this.weaponFinish(part as WeaponItem)
       this.sink.finishes.push(partFinishes[material])
     }
-    const root = (await this.gltf.loadAsync(t.url(this.opts.modelOverride ?? item.model))).scene
+    const root = await this.loadModel(t.url(this.opts.modelOverride ?? item.model))
     const hide = (item.mesh ?? 'body_legacy') === 'body_hd' ? /body_legacy/ : /body_hd/
     if (item.drawCalls) nameDrawCalls(root, item.drawCalls)
     root.traverse((o) => {
@@ -135,7 +148,16 @@ export class ModelLoader {
     const group = new RegExp('viewmodel')
     const t = this.textures
     const src = item
-    const vmat = !item ? null : typeof item.vmat === 'string' ? await (await fetch(t.url(item.vmat))).json() as Vmat : item.vmat
+    const vmat = !item
+      ? null
+      : typeof item.vmat === 'string'
+        ? await (async () => {
+            const res = await assetFetch(t.url(item.vmat as string), { signal: this.signal })
+            if (!res.ok) throw new Error('vmat: HTTP ' + res.status)
+            return (await res.json()) as Vmat
+          })()
+        : item.vmat
+    throwIfAborted(this.signal)
     const entries = await Promise.all(Object.entries(vmat?.textures ?? {}).map(async ([name, path]) =>
       [name, await t.load(item!.textureRoot + path.replace(/\.vtex$/, '.png'), false)] as const))
     const textures: Record<string, THREE.Texture> = Object.fromEntries(entries)
@@ -144,7 +166,7 @@ export class ModelLoader {
       textures[set] = packed.texture
       this.sink.disposables.push(packed.dispose)
     }
-    const scene = (await this.gltf.loadAsync(t.url(src.model))).scene
+    const scene = await this.loadModel(t.url(src.model))
     if (src.drawCalls) nameDrawCalls(scene, src.drawCalls)
     scene.updateMatrixWorld(true)
     const pieces: { material: 'left' | 'right' | 'arm'; geometry: THREE.BufferGeometry; call?: DrawCall }[] = []
@@ -157,7 +179,7 @@ export class ModelLoader {
     const finishes: Partial<Record<'left' | 'right', GloveFinish | GloveV2Finish>> = {}
     if (item?.v2) {
       for (const side of ['left', 'right'] as const) {
-        finishes[side] = await GloveV2Finish.create(this.renderer, this.opts.assetBase, item.v2, side, (p, srgb) => t.load(p, srgb))
+        finishes[side] = await GloveV2Finish.create(this.renderer, this.opts.assetBase, item.v2, side, (p, srgb) => t.load(p, srgb), this.signal)
         this.sink.finishes.push(finishes[side]!)
       }
     }

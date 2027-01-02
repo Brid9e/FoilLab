@@ -1,5 +1,6 @@
 import { textureCap } from '@/lib/viewer/texture-budget'
 import * as THREE from 'three'
+import { abortError, assetFetch, isAbortError, throwIfAborted } from '@/lib/assets/packs'
 import { valveRandom, type RandomFloat } from '@/lib/data/rng'
 import type { KitRollPlan } from '@/lib/data/catalog'
 import { SHADER_DIR, evalExpr, fallbackTexture, uniformValue, type CompositeTable, type ExprContext } from '@/lib/materials/composite'
@@ -16,9 +17,48 @@ export interface GloveV2Inputs {
   rollPlan: KitRollPlan
 }
 
-let tablePromise: Promise<CompositeTable> | null = null
-let fragPromise: Promise<string> | null = null
-let averagesPromise: Promise<Record<string, number[]>> | null = null
+let tableCache: CompositeTable | null = null
+let fragCache: string | null = null
+let averagesCache: Record<string, number[]> | null = null
+
+async function loadGloveShaders(base: string, signal?: AbortSignal) {
+  const [table, frag, averages] = await Promise.all([
+    tableCache
+      ? Promise.resolve(tableCache)
+      : assetFetch(base + SHADER_DIR + 'customglove.json', { signal }).then(async (r) => {
+          if (!r.ok) throw new Error('customglove.json: HTTP ' + r.status)
+          const value = (await r.json()) as CompositeTable
+          if (signal?.aborted) throw abortError()
+          tableCache = value
+          return value
+        }),
+    fragCache
+      ? Promise.resolve(fragCache)
+      : assetFetch(base + SHADER_DIR + `cg_${COMBO}.frag.glsl`, { signal }).then(async (r) => {
+          if (!r.ok) throw new Error(`cg_${COMBO}.frag.glsl: HTTP ${r.status}`)
+          const value = safeEmboss(await r.text())
+          if (signal?.aborted) throw abortError()
+          fragCache = value
+          return value
+        }),
+    averagesCache
+      ? Promise.resolve(averagesCache)
+      : assetFetch(base + 'extracted/viewer/texture_average.json', { signal })
+          .then(async (r) => {
+            if (!r.ok) return {}
+            const value = (await r.json()) as Record<string, number[]>
+            if (signal?.aborted) throw abortError()
+            averagesCache = value
+            return value
+          })
+          .catch((err) => {
+            if (isAbortError(err) || signal?.aborted) throw err
+            return {}
+          }),
+  ])
+  throwIfAborted(signal)
+  return { table, frag, averages }
+}
 
 const VS_TYPES: Record<string, string> = {
   g_vUvScale1: 'vec2', g_vUvOffset1: 'vec2', g_vUvScale2: 'vec2', g_vUvOffset2: 'vec2', g_vUvScale3: 'vec2', g_vUvOffset3: 'vec2',
@@ -106,11 +146,8 @@ export class GloveV2Finish {
   private dirty = true
 
   static async create(renderer: THREE.WebGLRenderer, base: string, inputs: GloveV2Inputs, side: 'left' | 'right',
-    loadTexture: (path: string, srgb: boolean) => Promise<THREE.Texture>): Promise<GloveV2Finish> {
-    tablePromise ??= fetch(base + SHADER_DIR + 'customglove.json').then((r) => r.json())
-    fragPromise ??= fetch(base + SHADER_DIR + `cg_${COMBO}.frag.glsl`).then((r) => r.text()).then(safeEmboss)
-    averagesPromise ??= fetch(base + 'extracted/viewer/texture_average.json').then((r) => (r.ok ? r.json() : {})).catch(() => ({}))
-    const [table, frag, averages] = await Promise.all([tablePromise, fragPromise, averagesPromise])
+    loadTexture: (path: string, srgb: boolean) => Promise<THREE.Texture>, signal?: AbortSignal): Promise<GloveV2Finish> {
+    const { table, frag, averages } = await loadGloveShaders(base, signal)
     const combo = table.combos[COMBO]
     const load = async (name: string) => {
       const path = inputs.textures[name]

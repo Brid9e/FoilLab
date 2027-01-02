@@ -7,6 +7,7 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
+    "packs": "node scripts/pack-skins.mjs",
     "catalog:sync": "node scripts/classify.mjs"
   },
   "dependencies": {

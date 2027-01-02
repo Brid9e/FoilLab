@@ -1,0 +1,7 @@
+name = "foillab-assets"
+main = "index.js"
+compatibility_date = "2026-01-01"
+
+# Optional: restrict which site may read assets through this worker.
+# [vars]
+# ALLOWED_ORIGIN = "https://brid9e.github.io"

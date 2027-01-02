@@ -35,15 +35,21 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - uses: actions/cache@v4
+        if: ${{ inputs.scope || inputs.only || vars.ASSET_SCOPE || vars.ASSET_ONLY }}
         with:
           path: .asset-cache
           key: foillab-assets-${{ hashFiles('public/catalog.json', 'scripts/fetch-assets.mjs') }}
       - name: Download catalog assets
+        if: ${{ inputs.scope || inputs.only || vars.ASSET_SCOPE || vars.ASSET_ONLY }}
         env:
           ASSET_SCOPE: ${{ inputs.scope || vars.ASSET_SCOPE || 'models,skins,previews' }}
-          ASSET_ONLY: ${{ inputs.only || vars.ASSET_ONLY || 'weapon_ak47,weapon_m4a1_silencer,weapon_deagle,weapon_knife_karambit,weapon_knife_butterfly' }}
+          ASSET_ONLY: ${{ inputs.only || vars.ASSET_ONLY }}
         run: node scripts/fetch-assets.mjs
+      - name: Pack skin assets
+        run: node scripts/pack-skins.mjs --prune
       - run: pnpm build
+        env:
+          VITE_ASSET_PROXY: ${{ vars.ASSET_PROXY_URL }}
       - uses: actions/configure-pages@v5
         with:
           enablement: true

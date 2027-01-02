@@ -157,7 +157,10 @@ export class WeaponAttachments {
     if (!look) {
       look = (async () => {
         const local = id.startsWith('data:image/png;')
-        const [att, template] = await Promise.all([loadAttachments(this.assetBase), loadStickerDef(this.assetBase, local ? 'comm01_howling_dawn' : id)])
+        const [att, template] = await Promise.all([
+          loadAttachments(this.assetBase, this.loader.signal),
+          loadStickerDef(this.assetBase, local ? 'comm01_howling_dawn' : id, this.loader.signal),
+        ])
         const def = local ? { ...template, id, color: id, normalRough: undefined, selfIllum: false, autoFit: false } : template
         const sources = await loadStickerSources(def, att.scratches, (p, srgb) => this.loader.textures.load(p, srgb))
         return { def, sources }

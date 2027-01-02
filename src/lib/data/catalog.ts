@@ -1,4 +1,5 @@
 import { ASSET_BASE } from '@/lib/config'
+import { abortError, assetFetch } from '@/lib/assets/packs'
 import type { Item, PaintParams, Rgb, Vec4 } from '@/lib/data/items'
 import type { Vmat } from '@/lib/materials/glove'
 
@@ -144,23 +145,21 @@ export const styleName = (s: { style: number | null; shader: string | null }) =>
 export const isPorted = (s: { style: number | null; shader: string | null }) =>
   s.shader === 'csgo_customglove.vfx' || isVanilla(s) || (s.style !== null && PORTED_STYLES.has(s.style))
 
-const cache = new Map<string, Promise<unknown>>()
-function json<T>(base: string, path: string): Promise<T> {
-  let p = cache.get(path)
-  if (!p) {
-    p = fetch(base + path).then((r) => {
-      if (!r.ok) throw new Error(`${path}: HTTP ${r.status}`)
-      return r.json()
-    })
-    p.catch(() => cache.delete(path))
-    cache.set(path, p)
-  }
-  return p as Promise<T>
+const cache = new Map<string, unknown>()
+async function json<T>(base: string, path: string, signal?: AbortSignal): Promise<T> {
+  const key = base + path
+  if (cache.has(key)) return cache.get(key) as T
+  const r = await assetFetch(key, { signal })
+  if (!r.ok) throw new Error(`${path}: HTTP ${r.status}`)
+  const value = (await r.json()) as T
+  if (signal?.aborted) throw abortError()
+  cache.set(key, value)
+  return value
 }
 
-export const loadIndex = (base: string) => json<CatalogIndex>(base, VIEWER_DATA + 'index.json')
-export const loadItemData = (base: string, name: string) => json<ItemData>(base, `${VIEWER_DATA}items/${name}.json`)
-export const loadKitData = (base: string, name: string) => json<KitData>(base, `${VIEWER_DATA}kits/${name}.json`)
+export const loadIndex = (base: string, signal?: AbortSignal) => json<CatalogIndex>(base, VIEWER_DATA + 'index.json', signal)
+export const loadItemData = (base: string, name: string, signal?: AbortSignal) => json<ItemData>(base, `${VIEWER_DATA}items/${name}.json`, signal)
+export const loadKitData = (base: string, name: string, signal?: AbortSignal) => json<KitData>(base, `${VIEWER_DATA}kits/${name}.json`, signal)
 
 const num = (v: ParamValue | undefined, d: number) => (typeof v === 'number' ? v : typeof v === 'boolean' ? +v : d)
 const vec = (v: ParamValue | undefined, d: number[]) => (Array.isArray(v) ? v : d)

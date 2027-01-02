@@ -1,5 +1,6 @@
 import { textureCap } from '@/lib/viewer/texture-budget'
 import * as THREE from 'three'
+import { abortError, assetFetch, isAbortError, throwIfAborted } from '@/lib/assets/packs'
 import { evalExpr, vec, type ExprContext, type Instr, type Value } from '@/lib/materials/composite-expr'
 
 export { evalExpr, type ExprContext }
@@ -17,24 +18,36 @@ export interface CompositeTable {
 
 export const SHADER_DIR = 'extracted/viewer/shaders/'
 
-let tablePromise: Promise<CompositeTable> | null = null
-let channelsPromise: Promise<Record<string, number>> | null = null
+let tableCache: CompositeTable | null = null
+let channelsCache: Record<string, number> | null = null
 const APPLY_CHANNELS = false
 
 /** Decoded texture → channel count for the game's 1- / 2-channel formats (BC4 / BC5), which the GPU reads as
  * (r, 0, 0, 1) / (r, g, 0, 1) while the exported PNGs repeat the channel. */
-function loadChannels(base: string): Promise<Record<string, number>> {
-  channelsPromise ??= fetch(base + 'extracted/viewer/texture_channels.json').then((r) => (r.ok ? r.json() : {})).catch(() => ({}))
-  return channelsPromise
+async function loadChannels(base: string, signal?: AbortSignal): Promise<Record<string, number>> {
+  if (channelsCache) return channelsCache
+  try {
+    const r = await assetFetch(base + 'extracted/viewer/texture_channels.json', { signal })
+    if (!r.ok) return {}
+    const value = (await r.json()) as Record<string, number>
+    throwIfAborted(signal)
+    channelsCache = value
+    return value
+  } catch (err) {
+    if (isAbortError(err) || signal?.aborted) throw err
+    return {}
+  }
 }
-const fragCache = new Map<string, Promise<string>>()
+const fragCache = new Map<string, string>()
 
-export function loadCompositeTable(base: string): Promise<CompositeTable> {
-  tablePromise ??= fetch(base + SHADER_DIR + 'customweapon.json').then((r) => {
-    if (!r.ok) throw new Error('customweapon.json: HTTP ' + r.status)
-    return r.json()
-  })
-  return tablePromise
+export async function loadCompositeTable(base: string, signal?: AbortSignal): Promise<CompositeTable> {
+  if (tableCache) return tableCache
+  const r = await assetFetch(base + SHADER_DIR + 'customweapon.json', { signal })
+  if (!r.ok) throw new Error('customweapon.json: HTTP ' + r.status)
+  const value = (await r.json()) as CompositeTable
+  if (signal?.aborted) throw abortError()
+  tableCache = value
+  return value
 }
 
 /** The static combo id: mixed radix over the shader's static combos (S_PAINT_STYLE 0–8, then the on/off ones). */
@@ -62,14 +75,17 @@ class CompositePass {
   private readonly quad: THREE.Mesh
 
   static async create(renderer: THREE.WebGLRenderer, base: string, table: CompositeTable, inputs: PassInputs,
-    loadTexture: (path: string, srgb: boolean) => Promise<THREE.Texture>): Promise<CompositePass> {
+    loadTexture: (path: string, srgb: boolean) => Promise<THREE.Texture>, signal?: AbortSignal): Promise<CompositePass> {
     const features = Object.fromEntries(Object.entries(inputs.params).filter(([k]) => k.startsWith('F_')).map(([k, v]) => [k, Number(v)]))
     const id = String(comboId(table, features))
     const combo = table.combos[id]
     if (!combo) throw new Error(`Composite combo ${id} not exported (run port_weapon_shader.py)`)
     let frag = fragCache.get(id)
     if (!frag) {
-      frag = fetch(base + SHADER_DIR + `cw_${id}.frag.glsl`).then((r) => r.text())
+      const r = await assetFetch(base + SHADER_DIR + `cw_${id}.frag.glsl`, { signal })
+      if (!r.ok) throw new Error(`cw_${id}.frag.glsl: HTTP ${r.status}`)
+      frag = await r.text()
+      throwIfAborted(signal)
       fragCache.set(id, frag)
     }
     const textures: Record<string, THREE.Texture> = {}
@@ -165,8 +181,8 @@ export class WeaponComposite {
   private readonly camera = new THREE.Camera()
 
   static async create(renderer: THREE.WebGLRenderer, base: string, inputs: CompositeInputs,
-    loadTexture: (path: string, srgb: boolean) => Promise<THREE.Texture>): Promise<WeaponComposite> {
-    const [table, channels] = await Promise.all([loadCompositeTable(base), loadChannels(base)])
+    loadTexture: (path: string, srgb: boolean) => Promise<THREE.Texture>, signal?: AbortSignal): Promise<WeaponComposite> {
+    const [table, channels] = await Promise.all([loadCompositeTable(base, signal), loadChannels(base, signal)])
     const load = async (path: string, srgb: boolean) => {
       const n = APPLY_CHANNELS ? channels[path.replace(/^extracted\/game\//, '')] : 0
       const t = await loadTexture(path, n ? false : srgb)
@@ -177,8 +193,8 @@ export class WeaponComposite {
       return t
     }
     const [color, rough] = await Promise.all([
-      CompositePass.create(renderer, base, table, inputs.passes.color, load),
-      CompositePass.create(renderer, base, table, inputs.passes.rough, load),
+      CompositePass.create(renderer, base, table, inputs.passes.color, load, signal),
+      CompositePass.create(renderer, base, table, inputs.passes.rough, load, signal),
     ])
     return new WeaponComposite(renderer, color, rough)
   }
