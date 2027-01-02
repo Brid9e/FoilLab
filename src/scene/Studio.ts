@@ -253,7 +253,7 @@ export class Studio {
       this.busy = false
     }
   }
-  private async load(d: Design, signal: AbortSignal) {
+  private async load(d: Design, signal: AbortSignal, interactive = true) {
     const gun = guns[d.gun],
       skin = gun.skins[d.skin]
     const [meta, kit] = await Promise.all([
@@ -323,7 +323,7 @@ export class Studio {
       })))
       let previous: Design | undefined
       const apply = async (state: Design) => {
-        if (!editor) {
+        if (interactive && !editor) {
           this.scene.add(holder)
           editor = new AttachmentEditor({
             container: this.host,
@@ -355,17 +355,30 @@ export class Studio {
       throw err
     }
   }
+
+  async photoModel(d: Design, signal: AbortSignal) {
+    const model = await this.load(d, signal, false)
+    try {
+      await model.apply(d)
+      throwIfAborted(signal)
+      return { holder: model.holder, dispose: model.dispose }
+    } catch (error) {
+      model.dispose()
+      throw error
+    }
+  }
+
   photoSession() {
     // Freeze framing even if the viewport rotates while the dialog is open.
     const camera = this.camera.clone()
     const edge = Math.min(IS_MOBILE_DEVICE ? 1600 : 2560, this.renderer.capabilities.maxTextureSize)
     return {
       ...outputSize(camera.aspect, edge),
-      render: (shot: Shot, preview: boolean) => {
+      render: (shot: Shot, preview: boolean, others: T.Group[] = []) => {
         if (!this.active || this.busy || this.disposed) throw Error('Model not ready')
         try {
           const size = preview ? Math.min(1024, edge) : edge
-          return renderPhoto(this.renderer, camera, this.active.holder, shot, this.extent.length(), size, this.env.texture)
+          return renderPhoto(this.renderer, camera.clone(), [this.active.holder, ...others], shot, this.extent.length(), size, this.env.texture)
         } finally {
           this.renderer.render(this.scene, this.camera)
         }

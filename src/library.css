@@ -1,16 +1,5 @@
-.tile, .search, .filters button, .picker, .upload, .current, .seed input, .dialog input, .toast, .collection > div {
-  border-radius: 4px;
-}
-.picker-modal, .dialog {
-  border-radius: 8px;
-}
 .panel {
-  padding: 13px var(--pad) 22px;
-}
-.scroll {
-  min-height: 0;
-  overflow: auto;
-  overscroll-behavior: contain;
+  padding: 22px var(--pad) 24px;
 }
 .library {
   min-height: 0;
@@ -29,17 +18,14 @@ h2 {
   margin-bottom: 15px;
 }
 .panel h2 {
-  font-size: 20px;
-  font-weight: 800;
-}
-.panel h2::before {
-  content: '';
-  height: .85em;
-  width: 5px;
-  background: var(--accent);
-  margin-right: 2px;
+  font-size: 23px;
+  font-weight: 700;
+  letter-spacing: -.035em;
+  flex-shrink: 0;
 }
 h2 small {
+  font-family: var(--mono);
+  letter-spacing: 0;
   font-size: 12px;
   font-weight: 500;
   font-variant-numeric: tabular-nums;
@@ -54,18 +40,17 @@ h2 small {
   font-weight: 500;
 }
 .upload {
-  border: 1px solid var(--line);
   height: 30px;
-  padding: 0 10px;
   color: var(--ink);
+  font-size: 13px;
 }
 .upload:hover, .subtle:hover, .reset-query:hover, .materials .clear-all:hover {
   color: var(--focus);
   border-color: var(--accent);
 }
 .search {
-  border: 1px solid var(--border);
-  height: 39px;
+  border: 1px solid transparent;
+  height: 41px;
   background: var(--field);
   display: flex;
   align-items: center;
@@ -81,7 +66,7 @@ h2 small {
   color: var(--ink);
   outline: none;
 }
-aside input::placeholder {
+input::placeholder {
   color: var(--muted);
 }
 .search:focus-within {
@@ -97,7 +82,7 @@ aside input::placeholder {
   min-width: 55px;
   padding: 0 13px;
   font-size: 13px;
-  color: var(--faded);
+  color: var(--muted);
   border: 1px solid transparent;
 }
 .filters button:hover {
@@ -105,24 +90,40 @@ aside input::placeholder {
 }
 .filters button.on,
 .filters button.on:hover {
-  color: var(--label-text);
-  background: var(--label);
+  color: var(--panel);
+  background: var(--ink);
   font-weight: 600;
 }
 .art-scroll {
-  margin: 0 calc(-1 * var(--pad)) 0 -3px;
-  padding: 1px var(--pad) 22px 3px;
+  margin-inline: calc(-1 * var(--pad));
+  padding: 0 calc(var(--pad) - 6px) 22px var(--pad);
+  scrollbar-gutter: stable;
+}
+@supports selector(::-webkit-scrollbar) {
+  .art-scroll.scroll, .art-scroll.scroll:hover {
+    scrollbar-width: auto;
+    scrollbar-color: auto;
+  }
+  .art-scroll::-webkit-scrollbar { width: 6px; }
+  .art-scroll::-webkit-scrollbar-thumb { background: var(--border); }
+  .art-scroll::-webkit-scrollbar-thumb:hover { background: var(--muted); }
+}
+@media (pointer: coarse) {
+  .art-scroll { padding-inline: var(--pad); }
 }
 .art-grid,
 .skin-grid,
 .gun-list {
   display: grid;
-  gap: 8px;
+  gap: 1px;
+  padding: 1px;
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
+:is(.art-grid, .skin-grid, .gun-list) .tile {
+  box-shadow: 0 0 0 1px var(--border);
+}
 .tile {
-  background: var(--tile);
-  border: 1px solid color-mix(in srgb, var(--ink) 10%, transparent);
+  background: var(--panel);
   position: relative;
   overflow: hidden;
   min-width: 0;
@@ -131,25 +132,23 @@ aside input::placeholder {
 }
 .tile img {
   transition: transform 0.2s;
-  filter: drop-shadow(0 3px 3px #06071232);
 }
 .tile:hover {
-  border-color: var(--ink);
+  background: var(--field);
 }
 .tile:hover img {
   transform: translateY(-2px) scale(1.07);
 }
-.art:has(.inuse),
-.tile.chosen,
-.tile.chosen:hover {
-  border-color: var(--accent);
-  background: var(--selection);
+.tile.chosen {
+  outline: 1px solid var(--accent);
+  outline-offset: -1px;
+  background: color-mix(in srgb, var(--accent) 5%, var(--panel));
 }
 .art {
-  padding: 6px 3px 10px;
-  gap: 3px;
+  padding: 8px 6px 12px;
+  gap: 2px;
   font-weight: 600;
-  font-size: 12px;
+  font-size: 13px;
 }
 .art img {
   min-height: 0;
@@ -168,32 +167,25 @@ aside input::placeholder {
   font-size: 11px;
   line-height: 15px;
   font-weight: 500;
-  color: var(--faded);
-}
-.art small.holo {
-  color: var(--holo);
-}
-.art small.foil {
-  color: var(--gold);
+  color: var(--muted);
 }
 .inuse, .selected {
+  display: grid;
+  place-items: center;
   position: absolute;
-  right: 0;
-  top: 0;
-  width: 26px;
-  height: 26px;
-  padding: 2px 2px 0 11px;
+  right: 6px;
+  top: 6px;
+  width: 16px;
+  height: 16px;
   font: 700 11px var(--font);
-  color: var(--base);
+  color: var(--primary-text);
   background: var(--accent);
-  clip-path: polygon(0 0,100% 0,100% 100%);
 }
 .inuse svg, .selected svg {
   stroke-width: 3;
 }
 .gun-list {
   grid-template-columns: 1fr;
-  gap: 14px;
 }
 .gun {
   flex-direction: row;
@@ -205,8 +197,9 @@ aside input::placeholder {
 .gun img {
   width: 46%;
   max-height: 110px;
+  aspect-ratio: 1.45;
 }
-.gun strong,
+.gun strong { font-size: 15px; }
 .current strong {
   font-size: 17px;
 }
@@ -232,9 +225,9 @@ aside input::placeholder {
 .dialog input {
   text-align: center;
   padding: 7px;
-  background: var(--base);
+  background: var(--field);
   border: 1px solid var(--border);
-  color: #f6f6ff;
+  color: var(--ink);
 }
 .seed input {
   background: var(--field);
@@ -280,7 +273,6 @@ aside input::placeholder {
   width: 9px;
   height: 16px;
   background: var(--ink);
-  border-radius: 2px;
 }
 .skin-grid {
   grid-template-columns: 1fr 1fr;
@@ -300,7 +292,7 @@ aside input::placeholder {
   height: 8px;
   width: 3px;
   margin: 0 8px 1px 0;
-  background: #ee5555;
+  background: var(--accent);
 }
 .skin.mythical span:before {
   background: #e153e3;
@@ -319,7 +311,7 @@ aside input::placeholder {
   align-items: center;
   border: 1px solid var(--border);
   padding: 12px;
-  background: var(--tile);
+  background: var(--panel);
 }
 .current img {
   width: 78px;
@@ -348,13 +340,12 @@ aside input::placeholder {
   color: var(--muted);
 }
 .empty button {
-  color: var(--focus, var(--bright));
+  color: var(--focus);
 }
 .scrim {
   position: fixed;
   inset: 0;
-  background: #06111cc0;
-  backdrop-filter: blur(8px);
+  background: #10100f70;
   display: grid;
   place-items: center;
   z-index: 3;
@@ -362,16 +353,18 @@ aside input::placeholder {
 .dialog {
   padding: 24px;
   width: min(430px, 93vw);
-  border: 1px solid #ffffff1c;
+  max-height: 90dvh;
+  overflow: auto;
+  border: 1px solid var(--rule);
   background: var(--panel);
-  box-shadow: 0 30px 90px #02030c66;
+  color: var(--ink);
 }
 .dialog h2 button {
   margin-left: auto;
 }
 .dialog label {
   font-size: 13px;
-  color: #b4b6c4;
+  color: var(--muted);
 }
 .dialog input {
   display: block;
@@ -382,7 +375,7 @@ aside input::placeholder {
   font-size: 14px;
 }
 .dialog input:focus {
-  outline: 1px solid var(--bright);
+  outline: 1px solid var(--accent);
 }
 .dialog form p,
 .dialog small {
@@ -396,10 +389,10 @@ aside input::placeholder {
   line-height: 1.7;
   margin: 18px 0;
   font-size: 13px;
-  color: #d9dbe4;
+  color: var(--ink);
 }
 .tips svg {
-  color: var(--bright);
+  color: var(--accent);
   width: 20px;
 }
 .saved {
@@ -414,7 +407,7 @@ aside input::placeholder {
 .collection > div {
   position: relative;
   overflow: hidden;
-  background: #ffffff07;
+  background: var(--field);
 }
 .restore {
   flex-direction: column;
@@ -434,7 +427,7 @@ aside input::placeholder {
   position: absolute;
   right: 8px;
   top: 8px;
-  background: var(--base);
+  background: var(--field);
 }
 .toast {
   position: fixed;
@@ -442,9 +435,8 @@ aside input::placeholder {
   top: 13%;
   left: 50%;
   transform: translateX(-50%);
-  background: var(--base);
-  border: 1px solid #ffffff33;
-  box-shadow: 0 10px 40px #04041155;
+  background: var(--ink);
+  color: var(--panel);
   padding: 11px 18px;
   font-size: 13px;
   text-align: center;
@@ -465,14 +457,14 @@ aside input::placeholder {
   align-items: center;
   min-width: 0;
   color: var(--ink);
-  background: var(--field);
+  background: var(--panel);
   border: 1px solid var(--border);
 }
 .picker:hover {
   border-color: var(--ink);
 }
 .pick-trigger {
-  height: 35px;
+  height: 37px;
   flex: 1;
   min-width: 0;
   justify-content: flex-start;
@@ -493,7 +485,7 @@ aside input::placeholder {
 }
 .picked {
   color: var(--focus);
-  background: var(--selection);
+  background: color-mix(in srgb, var(--accent) 5%, var(--panel));
   border-color: var(--accent);
 }
 .picked .pick-trigger {
@@ -518,7 +510,7 @@ aside input::placeholder {
   font-size: 12px;
 }
 .materials {
-  margin: 14px 0;
+  margin: 14px 0 16px;
   min-width: 0;
   position: relative;
   flex-shrink: 0;
@@ -559,16 +551,14 @@ aside input::placeholder {
 }
 .picker-modal {
   padding: 0;
-  border: 1px solid var(--border);
-  background: var(--sheet);
+  border: 1px solid var(--rule);
+  background: var(--panel);
   color: var(--ink);
   width: min(690px, 94vw);
   max-height: 88dvh;
-  box-shadow: 0 20px 90px #0008;
 }
 .picker-modal::backdrop {
-  background: #06070caa;
-  backdrop-filter: blur(7px);
+  background: #10100f70;
 }
 .pick-body {
   display: flex;
@@ -622,6 +612,7 @@ aside input::placeholder {
 }
 .source-tile {
   padding: 8px 7px 10px;
+  border: 1px solid var(--border);
   justify-content: flex-start;
   gap: 4px;
   font-size: 12px;
@@ -643,7 +634,7 @@ aside input::placeholder {
   width: 100%;
   height: 68px;
   justify-content: center;
-  color: #868995;
+  color: var(--muted);
 }
 .source-art img {
   height: 100%;
@@ -673,28 +664,12 @@ aside input::placeholder {
   color: var(--muted);
   padding: 16px 0;
 }
-.art small.gold {
-  color: var(--gold);
-}
-.art small.glitter {
-  color: var(--glitter);
-}
-.art small.lenticular,
-.art small.embroidered {
-  color: var(--lens);
-}
 .skin span {
   padding: 0 3px;
 }
 .gun > div {
   min-width: 0;
   overflow-wrap: anywhere;
-}
-.gun strong {
-  font-size: 15px;
-}
-.gun img {
-  aspect-ratio: 1.45;
 }
 @media (max-width: 800px) {
   .art-selectors {
@@ -703,9 +678,6 @@ aside input::placeholder {
   }
   .pick-trigger {
     height: 30px;
-  }
-  .materials {
-    margin: 0;
   }
   .pick-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -803,25 +775,28 @@ aside input::placeholder {
   }
   .upload {
     height: 33px;
+    font-size: 12px;
+    padding-inline: 8px;
+    border: 1px solid var(--border);
     white-space: nowrap;
   }
   .search {
     height: 34px;
   }
   .filters {
-    margin: 0;
+    margin: 8px 0;
     grid-column: 1/-1;
   }
   .filters button {
     font-size: 12px;
     height: 27px;
   }
+  .materials { margin: 0; }
   .art-scroll {
     grid-column: 1/-1;
   }
   .art-grid {
-    grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
-    gap: 7px;
+    grid-template-columns: repeat(auto-fill, minmax(90px, 1fr));
   }
   .art {
     padding: 4px 2px 8px;

@@ -12,9 +12,7 @@ import {
   Bookmark,
   Download,
   Camera,
-  Sticker as Decal,
-  Layers3,
-  Blend,
+  ArrowUpRight,
   FolderClosed,
   CircleHelp,
   Check,
@@ -25,16 +23,16 @@ import {
   RotateCcw,
   Shuffle,
   LoaderCircle,
-  ChevronRight,
+  ChevronDown,
   Hand,
   MousePointer2,
   Image as Picture,
 } from 'lucide-react'
 import { Studio, type Status } from './scene/Studio'
-import { lights, type Shot } from './scene/photo'
+import { lights, posterStyle, type Shot } from './scene/photo'
 import { guns, iconFor, wearName, sticker, artFor, preview, type Sticker } from './types'
 import { loadSaved, storeKey, useDesign, type Saved } from './history'
-import { Panels, Rifle, type Tab } from './Panels'
+import { Panels, type Tab } from './Panels'
 import { PhotoDialog } from './PhotoDialog'
 import { OrientationBall } from './OrientationBall'
 
@@ -52,6 +50,51 @@ const category: Record<string, string> = {
   装备: 'EQUIPMENT',
 }
 type Modal = 'help' | 'saved' | 'save' | null
+
+const lightIcons = [SunMedium, Sun, Zap]
+function LightPicker({ light, choose }: { light: number; choose: (n: number) => void }) {
+  const menu = useRef<HTMLDetailsElement>(null)
+  const Icon = lightIcons[light]
+  useEffect(() => {
+    function dismiss(e: PointerEvent) {
+      const el = menu.current
+      if (el?.open && !el.contains(e.target as Node)) el.open = false
+    }
+    document.addEventListener('pointerdown', dismiss)
+    return () => document.removeEventListener('pointerdown', dismiss)
+  }, [])
+  function close() {
+    if (!menu.current) return
+    menu.current.open = false
+    menu.current.querySelector('summary')?.focus({ preventScroll: true })
+  }
+  return (
+    <details
+      ref={menu}
+      className="light-picker"
+      onBlur={(e) => {
+        if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) e.currentTarget.open = false
+      }}
+      onKeyDown={(e) => {
+        if (e.key === 'Escape' && menu.current?.open) {
+          e.stopPropagation()
+          close()
+        }
+      }}
+    >
+      <summary className="tool" title={'切换灯光 · ' + lights[light].name}>
+        <Icon />{lights[light].name}<ChevronDown />
+      </summary>
+      <div className="light-options">
+        {lights.map(({ name, disc }, i) => (
+          <button key={name} aria-pressed={light === i} onClick={() => { choose(i); close() }}>
+            <i style={{ backgroundColor: disc }} />{name}{light === i && <Check size={15} />}
+          </button>
+        ))}
+      </div>
+    </details>
+  )
+}
 
 export function App() {
   const { d, change, back, forward, canBack, canForward } = useDesign()
@@ -192,27 +235,24 @@ export function App() {
     }
   }
   return (
-    <div className={'app' + (expanded ? ' expanded' : '')}>
+    <div className={'app light' + light + (expanded ? ' expanded' : '')} style={posterStyle(light)}>
       <header>
         <div className="logo">
-          <img src="./logo.svg" alt="" />
-          <b>
-            FOIL<span>LAB</span>
-          </b>
+          <b>FoilLab</b>
         </div>
-        <nav>
+        <nav aria-label="工作区">
           <button
             className={modal === 'saved' ? '' : 'active'}
+            aria-current={modal === 'saved' ? undefined : 'page'}
             onClick={() => {
               open(null)
               go('贴纸')
               scene.current?.reset()
             }}
           >
-            <Blend />
             创作工坊
           </button>
-          <button title="我的方案" className={modal === 'saved' ? 'active' : ''} onClick={() => open('saved')}>
+          <button title="我的方案" aria-haspopup="dialog" className={modal === 'saved' ? 'active' : ''} onClick={() => open('saved')}>
             <FolderClosed />
             我的方案
           </button>
@@ -247,128 +287,111 @@ export function App() {
           </button>
         </div>
       </header>
-      <main className={'light' + light}>
-        <section className="stage" data-ready={status}>
-          <div className="poster" aria-hidden="true">
-            <div className="sunburst" />
-            <div className="sight" />
-            <div className="sight right" />
-          </div>
-          <div className="shadow" />
-          <div className="model" ref={mount} />
-          {status === 'updating' && (
-            <div className="working">
-              <LoaderCircle className="spin" size={17} />
-              应用贴纸
-            </div>
-          )}
-          {(status === 'loading' || status === 'failed') && (
-            <div className="splash">
-              <img src={preview(skin)} alt="" />
-              {status === 'loading' ? (
-                <span>
-                  <LoaderCircle className="spin" size={16} />
-                  加载 3D 材质
-                </span>
-              ) : (
-                <div>
-                  <p>3D 载入失败，请检查网络和 WebGL 2 支持</p>
-                  <button
-                    className="secondary"
-                    onClick={() => (scene.current ? scene.current.sync(d) : location.reload())}
-                  >
-                    重试
-                  </button>
-                </div>
-              )}
-            </div>
-          )}
-          <div className="headline">
-            <div className="category">
-              <i />
-              {gun.type}
-              <span>/</span>
-              {category[gun.type]}
-            </div>
-            <button
-              className={'name' + (gun.name.length + skin.cn.length > 16 ? ' long-name' : '')}
-              onClick={() => go('皮肤')}
-              title={name + ' · 更换皮肤'}
-            >
-              <strong>{gun.name}</strong>
-              <i />
-              <span>{skin.cn}</span>
-              <ChevronRight size={18} />
-            </button>
-            <div className="metadata">
-              <button onClick={() => go('皮肤')}>
+      <main>
+        <section className="stage" data-ready={status} aria-label="模型预览">
+          <div className="viewport">
+            <div className="model" ref={mount} />
+            {status === 'updating' && (
+              <div className="working">
+                <LoaderCircle className="spin" size={17} />
+                应用贴纸
+              </div>
+            )}
+            {(status === 'loading' || status === 'failed') && (
+              <div className="splash">
+                <img src={preview(skin)} alt="" />
+                {status === 'loading' ? (
+                  <span>
+                    <LoaderCircle className="spin" size={16} />
+                    加载 3D 材质
+                  </span>
+                ) : (
+                  <div>
+                    <p>3D 载入失败，请检查网络和 WebGL 2 支持</p>
+                    <button
+                      className="secondary"
+                      onClick={() => (scene.current ? scene.current.sync(d) : location.reload())}
+                    >
+                      重试
+                    </button>
+                  </div>
+                )}
+              </div>
+            )}
+            <div className="headline">
+              <div className="category">
                 <i />
-                {wearName(d.wear)}
-                <b>{d.wear.toFixed(4)}</b>
-              </button>
-              <span />
-              <button title="设置模板" onClick={() => go('皮肤')}>
-                模板 <b>#{d.seed}</b>
-              </button>
+                {gun.type}
+                <span>{category[gun.type]}</span>
+              </div>
               <button
-                title="随机模板"
-                className="random"
-                onClick={() => change({ seed: Math.floor(Math.random() * 1001) })}
+                className={'name' + (gun.name.length > 8 || skin.cn.length > 8 ? ' long-name' : '')}
+                onClick={() => go('皮肤')}
+                title={name + ' · 更换皮肤'}
               >
-                <Shuffle size={15} />
+                <strong>{gun.name}</strong>
+                <span className="finish">
+                  <span>{skin.cn}<ArrowUpRight size={18} /></span>
+                  <small>{skin.name}</small>
+                </span>
+              </button>
+              <div className="metadata">
+                <button onClick={() => go('皮肤')}>
+                  {wearName(d.wear)}
+                  <b>{d.wear.toFixed(4)}</b>
+                </button>
+                <span />
+                <button title="设置模板" onClick={() => go('皮肤')}>
+                  模板 <b>#{d.seed}</b>
+                </button>
+                <button
+                  title="随机模板"
+                  className="random"
+                  onClick={() => change({ seed: Math.floor(Math.random() * 1001) })}
+                >
+                  <Shuffle size={15} />
+                </button>
+              </div>
+            </div>
+            <div className="view-tools">
+              <LightPicker light={light} choose={lightTo} />
+              <button
+                className="tool shoot"
+                title="写实截图"
+                aria-label="写实截图"
+                disabled={!ready}
+                onClick={() => showPhoto('real')}
+              >
+                <Camera />
+                <span>写实截图</span>
               </button>
             </div>
-          </div>
-          <div className="view-tools">
-            <button
-              className="tool"
-              title={'切换灯光 · ' + lights[light].name}
-              onClick={() => {
-                const next = (light + 1) % lights.length
-                lightTo(next)
-                message(lights[next].name + '灯光')
-              }}
-            >
-              {[<SunMedium />, <Sun />, <Zap />][light]}
-              <span>{lights[light].name}</span>
-            </button>
-            <button
-              className="tool shoot"
-              title="写实截图"
-              aria-label="写实截图"
-              disabled={!ready}
-              onClick={() => showPhoto('real')}
-            >
-              <Camera />
-              <span>写实截图</span>
-            </button>
-            <button className="tool" title="重置视角" aria-label="重置视角" onClick={() => scene.current?.reset()}>
-              <RotateCcw />
-            </button>
-            <button className="tool" title={expanded ? '退出全屏' : '全屏预览'} aria-label={expanded ? '退出全屏' : '全屏预览'} onClick={() => expand(!expanded)}>
-              {expanded ? <Minimize /> : <Maximize />}
-            </button>
+            <div className="foot">
+              <span><Rotate3D />拖动旋转</span>
+              <span><Mouse />滚轮缩放</span>
+              {gun.canSticker && <span><Hand />拖动贴纸</span>}
+            </div>
+            <div className="zoom" role="group" aria-label="视角控制">
+              <button title="缩小" onClick={() => scene.current?.zoom(1.18)}><Minus /></button>
+              <button title="放大" onClick={() => scene.current?.zoom(1 / 1.18)}><Plus /></button>
+              <i />
+              <button title="重置视角" aria-label="重置视角" onClick={() => scene.current?.reset()}>
+                <RotateCcw />
+              </button>
+              <button title={expanded ? '退出全屏' : '全屏预览'} aria-label={expanded ? '退出全屏' : '全屏预览'} onClick={() => expand(!expanded)}>
+                {expanded ? <Minimize /> : <Maximize />}
+              </button>
+            </div>
+            {scene.current && <OrientationBall studio={scene.current} />}
           </div>
           <div className="bottom" hidden={!gun.canSticker}>
             <div className="slots">
               <div className="slot-title">
-                <i />
-                已应用贴纸{' '}
+                已应用贴纸
                 <b>
-                  {d.stickers.length}
-                  <em> / 5</em>
+                  0{d.stickers.length}
+                  <em> / 05</em>
                 </b>
-                <button
-                  title="清空贴纸"
-                  disabled={!d.stickers.length}
-                  onClick={() => {
-                    change({ stickers: [] })
-                    select(null)
-                  }}
-                >
-                  <Trash2 size={14} />
-                  清空
-                </button>
               </div>
               <div className="rack">
                 {slotIds.map((i) => {
@@ -401,41 +424,26 @@ export function App() {
                   )
                 })}
               </div>
+              <button
+                className="clear-stickers"
+                title="清空贴纸"
+                disabled={!d.stickers.length}
+                onClick={() => {
+                  change({ stickers: [] })
+                  select(null)
+                }}
+              >
+                <Trash2 size={15} />
+                清空
+              </button>
             </div>
           </div>
-          <div className="foot">
-            <span>
-              <Rotate3D />
-              拖动旋转
-            </span>
-            <span>
-              <Mouse />
-              滚轮缩放
-            </span>
-            {gun.canSticker && (
-              <span>
-                <Hand />
-                拖动贴纸
-              </span>
-            )}
-          </div>
-          <div className="zoom">
-            <button title="缩小" onClick={() => scene.current?.zoom(1.18)}>
-              <Minus size={17} />
-            </button>
-            <i />
-            <button title="放大" onClick={() => scene.current?.zoom(1 / 1.18)}>
-              <Plus size={17} />
-            </button>
-          </div>
-          {scene.current && <OrientationBall studio={scene.current} />}
         </section>
         <aside>
-          <div className="tabs">
+          <div className="tabs" role="group" aria-label="素材类别">
             {tabs.map((t, i) => (
               <button key={t} aria-pressed={tab === t} className={tab === t ? 'active' : ''} onClick={() => go(t)}>
-                {[<Rifle />, <Layers3 size={19} />, <Decal size={19} />][i]}
-                {t}
+                <span aria-hidden="true">0{i + 1}</span>{t}
               </button>
             ))}
           </div>
@@ -457,6 +465,8 @@ export function App() {
           studio={scene.current}
           name={name}
           initial={photo}
+          saved={saved}
+          design={d}
           filename={gun.name + '-' + skin.cn + '-' + d.seed}
           close={() => showPhoto(null)}
         />

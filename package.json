@@ -11,12 +11,10 @@
     "catalog:sync": "node scripts/classify.mjs"
   },
   "dependencies": {
+    "lucide-react": "^0.542.0",
     "react": "^19.1.1",
     "react-dom": "^19.1.1",
-    "lucide-react": "^0.542.0",
-    "three": "~0.180.0",
-    "@fontsource/barlow-condensed": "^5.2.5",
-    "@fontsource/space-grotesk": "^5.2.5"
+    "three": "~0.180.0"
   },
   "devDependencies": {
     "@types/react": "^19.1.10",

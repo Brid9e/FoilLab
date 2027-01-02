@@ -14,24 +14,6 @@ import { guns, artFor, iconFor, wearName, sticker, type Design, type Sticker } f
 import { importImage } from './history'
 
 export type Tab = '枪械' | '皮肤' | '贴纸'
-export function Rifle() {
-  return (
-    <svg
-      width="22"
-      height="21"
-      viewBox="0 0 26 26"
-      stroke="currentColor"
-      strokeWidth="1.65"
-      strokeLinejoin="round"
-      strokeLinecap="round"
-      fill="none"
-    >
-      <g transform="rotate(-35 13 13)">
-        <path d="M1 10h5l2-1h9v4H8l-3 2-4 1zM17 10h4v2h-4M21 11h4m-1 0V9M9 13l-1 4h2l1-4m2 0 1 5 3-1-2-4M9 9V7h5v2" />
-      </g>
-    </svg>
-  )
-}
 type RangeProps = {
   name: string
   value: number
